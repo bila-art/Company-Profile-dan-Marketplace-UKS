@@ -1,0 +1,12 @@
+# services (Logika Bisnis)
+
+Berisi aturan bisnis aplikasi. Service **tidak** memanggil Supabase secara langsung, tetapi lewat `gateways`.
+
+Rencana file (dibuat bertahap sesuai Roadmap):
+- `ContentService.ts` – profil organisasi & galeri kegiatan (Pertemuan 1)
+- `AuthService.ts` – login Google pembeli & login Admin (Pertemuan 1)
+- `CatalogService.ts` – katalog, pencarian, filter karya (Pertemuan 2)
+- `CartService.ts`, `ShippingService.ts`, `OrderService.ts` (Pertemuan 3)
+- `PaymentService.ts` (Pertemuan 4)
+- `AdminArtworkService.ts` (Pertemuan 5)
+- `ReportService.ts` – rekap Dana Usaha (Pertemuan 6)
