@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { Caveat, Plus_Jakarta_Sans } from "next/font/google";
+import { Suspense } from "react";
+import HideOnAuth from "@/components/layout/HideOnAuth";
 import Navbar from "@/components/layout/Navbar";
+import NavbarSession from "@/components/layout/NavbarSession";
 import Footer from "@/components/layout/Footer";
 import { getOrgProfile } from "@/services/ContentService";
 import "./globals.css";
@@ -37,9 +40,16 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="id" className={`${jakarta.variable} ${caveat.variable}`}>
       <body>
         <div className="app">
-          <Navbar />
+          <HideOnAuth>
+            {/* Sesi dibaca saat request. Sambil menunggu, tampil Navbar tanpa login */}
+            <Suspense fallback={<Navbar user={null} />}>
+              <NavbarSession />
+            </Suspense>
+          </HideOnAuth>
           {children}
-          <Footer profile={profile} />
+          <HideOnAuth>
+            <Footer profile={profile} />
+          </HideOnAuth>
         </div>
       </body>
     </html>

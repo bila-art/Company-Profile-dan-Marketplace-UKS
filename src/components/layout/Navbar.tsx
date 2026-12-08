@@ -3,14 +3,16 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
+import { logoutAction } from "@/app/auth/actions";
 import Icon from "@/components/ui/Icon";
 import Logo from "@/components/ui/Logo";
 import { ButtonLink } from "@/components/ui/Button";
+import type { UserProfile } from "@/lib/types/auth";
 import { NAV_LINKS } from "./navLinks";
 
 // Navbar memakai "use client" karena ada state (menu mobile buka/tutup)
 // dan usePathname() untuk menandai menu yang sedang aktif.
-export default function Navbar() {
+export default function Navbar({ user }: { user: UserProfile | null }) {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -42,12 +44,32 @@ export default function Navbar() {
         </nav>
 
         <div className="nav-actions">
-          <ButtonLink href="/login">
-            <span className="desktop-only">Login</span>
-          </ButtonLink>
-          <Link href="/login" className="buy-pill mobile-login-pill mobile-only">
-            Login
-          </Link>
+          {user ? (
+            <>
+              {/* Sudah login: nama depan, link dashboard (admin), tombol keluar */}
+              <span className="desktop-only" title={user.full_name || user.email}>
+                <strong>{(user.full_name || user.email).split(" ")[0].slice(0, 10)}</strong>
+              </span>
+              {user.role === "ADMIN" && <Link href="/admin">Dashboard</Link>}
+              <form action={logoutAction}>
+                <button type="submit" className="button button-primary desktop-only">
+                  Keluar
+                </button>
+                <button type="submit" className="buy-pill mobile-login-pill mobile-only">
+                  Keluar
+                </button>
+              </form>
+            </>
+          ) : (
+            <>
+              <ButtonLink href="/login">
+                <span className="desktop-only">Login</span>
+              </ButtonLink>
+              <Link href="/login" className="buy-pill mobile-login-pill mobile-only">
+                Login
+              </Link>
+            </>
+          )}
         </div>
       </header>
 

@@ -19,3 +19,16 @@
   --font-sans: var(--font-jakarta), sans-serif;
   --font-hand: var(--font-caveat), cursive;
 }
+
+/* Halaman login memakai <Link> (tag a), sedangkan CSS Figma menargetkan <button> */
+.auth-switch a {
+  color: var(--blue-dark);
+  font-weight: 700;
+}
+.auth-terms a {
+  color: var(--orange);
+  font-weight: 700;
+}
+.auth-form > p[role="alert"] {
+  color: #c0392b;
+}

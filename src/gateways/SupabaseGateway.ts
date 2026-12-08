@@ -1,4 +1,6 @@
 import { createSupabasePublicClient } from "@/lib/supabase/public";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+import type { UserProfile } from "@/lib/types/auth";
 import type { Activity, OrgProfile } from "@/lib/types/content";
 
 // =========================================================
@@ -43,4 +45,61 @@ export async function fetchActivities(): Promise<Activity[]> {
     console.error("Koneksi ke Supabase gagal (activities):", err);
     return [];
   }
+}
+
+// ---------------------------------------------------------
+// Autentikasi (Supabase Auth). Memakai client SERVER karena
+// sesi login disimpan di cookie.
+// ---------------------------------------------------------
+
+// Minta alamat halaman login Google
+export async function requestGoogleLoginUrl(redirectTo: string): Promise<string | null> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider: "google",
+    options: { redirectTo },
+  });
+  if (error) console.error("Gagal memulai login Google:", error.message);
+  return data.url;
+}
+
+// Tukar "code" dari Google menjadi sesi login. true = berhasil
+export async function exchangeCodeForSession(code: string): Promise<boolean> {
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase.auth.exchangeCodeForSession(code);
+  if (error) console.error("Gagal menukar kode login:", error.message);
+  return !error;
+}
+
+// Login email + kata sandi (khusus Admin). true = berhasil
+export async function signInWithPassword(email: string, password: string): Promise<boolean> {
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  return !error;
+}
+
+export async function signOut(): Promise<void> {
+  const supabase = await createSupabaseServerClient();
+  await supabase.auth.signOut();
+}
+
+// Ambil id & email pengguna yang sedang login (token diverifikasi, bukan sekadar dibaca)
+export async function fetchSessionUser(): Promise<{ id: string; email: string } | null> {
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase.auth.getClaims();
+  if (!data) return null;
+  return { id: data.claims.sub, email: data.claims.email ?? "" };
+}
+
+// Ambil data pengguna dari tabel users (RLS: hanya boleh membaca baris milik sendiri)
+export async function fetchUserProfile(userId: string): Promise<UserProfile | null> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from("users")
+    .select("id, email, full_name, avatar_url, role")
+    .eq("id", userId)
+    .maybeSingle();
+
+  if (error) console.error("Gagal mengambil data users:", error.message);
+  return data;
 }
