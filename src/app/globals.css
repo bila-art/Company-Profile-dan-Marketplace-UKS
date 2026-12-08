@@ -1,26 +1,21 @@
 @import "tailwindcss";
+/* Gaya lengkap hasil ekspor Figma Make (navbar, hero, kartu, dll.) */
+@import "./uks.css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/* Token desain UKS dari Figma Make.
+   Didaftarkan ke Tailwind supaya bisa dipakai sebagai kelas utilitas,
+   contoh: bg-navy, text-uks-blue, font-hand. */
+@theme {
+  --color-navy: #172658;
+  --color-uks-blue: #5bb8e8;
+  --color-uks-blue-dark: #168fc9;
+  --color-pale: #eaf8ff;
+  --color-uks-orange: #ff8a1f;
+  --color-cream: #fbfaf7;
+  --color-ink: #131a2d;
+  --color-muted: #5b6478;
+  --color-line: #dde4eb;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  --font-sans: var(--font-jakarta), sans-serif;
+  --font-hand: var(--font-caveat), cursive;
 }
