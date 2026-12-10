@@ -36,7 +36,7 @@ function parseDescription(description: string): ArtworkDetailItem[] {
 }
 
 // Ubah data mentah database menjadi data siap tampil
-function toArtwork(row: ArtworkRow): Artwork {
+export function toArtwork(row: ArtworkRow): Artwork {
   const details = parseDescription(row.description ?? "");
 
   // Urutkan gambar: gambar utama dulu, lalu sesuai sort_order
@@ -73,6 +73,13 @@ export async function getArtworkById(id: string): Promise<Artwork | null> {
 
   const row = await fetchArtworkById(id);
   return row ? toArtwork(row) : null;
+}
+
+// Tanpa cache: dipakai checkout, karena status karya harus yang paling baru.
+// Id yang sama hanya dihitung sekali, id yang tidak ditemukan dilewati.
+export async function getLatestArtworks(ids: string[]): Promise<Artwork[]> {
+  const rows = await Promise.all([...new Set(ids)].map((id) => fetchArtworkById(id)));
+  return rows.flatMap((row) => (row ? [toArtwork(row)] : []));
 }
 
 // Karya terbaru yang masih tersedia, untuk "Koleksi Pilihan" di Beranda

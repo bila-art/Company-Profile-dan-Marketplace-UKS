@@ -3,6 +3,7 @@ import { createSupabasePublicClient } from "@/lib/supabase/public";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { ArtworkRow } from "@/lib/types/artwork";
 import type { UserProfile } from "@/lib/types/auth";
+import type { CartItemRow } from "@/lib/types/cart";
 import type { Activity, OrgProfile } from "@/lib/types/content";
 
 // =========================================================
@@ -156,4 +157,70 @@ export async function fetchUserProfile(userId: string): Promise<UserProfile | nu
 
   if (error) console.error("Gagal mengambil data users:", error.message);
   return data;
+}
+
+// ---------------------------------------------------------
+// Keranjang. Memakai client SERVER supaya database tahu siapa yang login.
+// RLS memastikan pembeli hanya bisa mengakses keranjangnya sendiri.
+// ---------------------------------------------------------
+
+// Cari id keranjang milik pengguna. null bila belum punya
+export async function fetchCartId(userId: string): Promise<string | null> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from("carts")
+    .select("id")
+    .eq("user_id", userId)
+    .order("created_at")
+    .limit(1)
+    .maybeSingle();
+
+  if (error) console.error("Gagal mengambil carts:", error.message);
+  return data?.id ?? null;
+}
+
+// Buat keranjang baru, kembalikan id-nya
+export async function insertCart(userId: string): Promise<string | null> {
+  const supabase = await createSupabaseServerClient();
+  const id = crypto.randomUUID();
+  const { error } = await supabase
+    .from("carts")
+    .insert({ id, user_id: userId, created_at: new Date().toISOString() });
+
+  if (error) console.error("Gagal membuat carts:", error.message);
+  return error ? null : id;
+}
+
+// Isi keranjang beserta data karyanya (relasi cart_items -> artworks)
+export async function fetchCartItems(cartId: string): Promise<CartItemRow[]> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from("cart_items")
+    .select(`id, artworks(${ARTWORK_COLUMNS})`)
+    .eq("cart_id", cartId)
+    .order("added_at", { ascending: false });
+
+  if (error) console.error("Gagal mengambil cart_items:", error.message);
+  // Tiap item hanya punya 1 karya (objek), tetapi Supabase menebak tipenya sebagai daftar
+  return (data ?? []) as unknown as CartItemRow[];
+}
+
+export async function insertCartItem(cartId: string, artworkId: string): Promise<boolean> {
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase.from("cart_items").insert({
+    id: crypto.randomUUID(),
+    cart_id: cartId,
+    artwork_id: artworkId,
+    added_at: new Date().toISOString(),
+  });
+
+  if (error) console.error("Gagal menambah cart_items:", error.message);
+  return !error;
+}
+
+export async function deleteCartItem(cartId: string, itemId: string): Promise<void> {
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase.from("cart_items").delete().eq("id", itemId).eq("cart_id", cartId);
+
+  if (error) console.error("Gagal menghapus cart_items:", error.message);
 }

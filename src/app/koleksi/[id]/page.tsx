@@ -7,8 +7,8 @@ export const metadata: Metadata = { title: "Detail Karya" };
 // Halaman detail karya untuk pengunjung
 export default function ArtworkPage({ params }: PageProps<"/koleksi/[id]">) {
   return (
-    <main className="section-pad">
-      <Suspense fallback={<p>Memuat karya...</p>}>
+    <main>
+      <Suspense fallback={<p className="section-pad">Memuat karya...</p>}>
         <ArtworkDetailContent params={params} basePath="/koleksi" />
       </Suspense>
     </main>

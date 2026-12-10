@@ -1,3 +1,4 @@
+import { cookies } from "next/headers";
 import {
   exchangeCodeForSession,
   fetchSessionUser,
@@ -57,6 +58,23 @@ export async function loginAdmin(email: string, password: string): Promise<strin
     return "Akun ini tidak punya akses admin.";
   }
   return null;
+}
+
+// Halaman yang dituju sebelum diminta login (contoh: checkout), disimpan di cookie
+const DESTINATION_COOKIE = "uks_tujuan";
+
+export async function saveLoginDestination(path: string): Promise<void> {
+  const cookieStore = await cookies();
+  cookieStore.set(DESTINATION_COOKIE, path, { httpOnly: true, sameSite: "lax", maxAge: 60 * 10 }); // 10 menit
+}
+
+// Ambil tujuan lalu hapus cookienya. Tanpa tujuan -> halaman akun
+export async function takeLoginDestination(): Promise<string> {
+  const cookieStore = await cookies();
+  const path = cookieStore.get(DESTINATION_COOKIE)?.value;
+  cookieStore.delete(DESTINATION_COOKIE);
+  // Hanya alamat di dalam /akun yang diterima, supaya tidak bisa diarahkan ke situs lain
+  return path?.startsWith("/akun/") ? path : "/akun";
 }
 
 export async function logout(): Promise<void> {

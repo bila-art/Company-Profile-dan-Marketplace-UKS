@@ -139,34 +139,27 @@
   color: white;
 }
 
-/* ===== Detail karya ===== */
-.artwork-detail {
-  width: 100%;
-}
-.artwork-detail .breadcrumbs {
-  display: flex;
-  gap: 8px;
-  margin: 0 0 24px;
-  padding: 0;
-  color: var(--muted);
-  font-size: 14px;
-}
-.artwork-detail-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 40px;
-  align-items: start;
-}
-.artwork-detail .main-art {
-  width: 100%;
-  height: auto;
-  border-radius: 23px;
-  overflow: hidden;
-}
-.artwork-detail .main-art img {
+/* ===== Detail karya (gaya utamanya dari uks.css) ===== */
+.main-art {
   display: block;
-  width: 100%;
-  height: auto;
+  padding: 0;
+  cursor: zoom-in;
+}
+.main-art.zoom {
+  cursor: zoom-out;
+}
+.main-art span {
+  align-items: center;
+  color: var(--navy);
+}
+/* Layar lebar: gambar menempel (sticky), tingginya disesuaikan agar utuh di layar */
+@media (min-width: 901px) {
+  .main-art {
+    height: min(650px, calc(100vh - 140px));
+  }
+  .account-detail-view .main-art {
+    height: min(650px, calc(100vh - 48px));
+  }
 }
 .detail-thumbs {
   display: flex;
@@ -189,47 +182,8 @@
   height: 100%;
   object-fit: cover;
 }
-.artwork-detail .detail-info {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 16px;
-  padding: 0;
-}
-.artwork-detail .detail-info h1 {
-  margin: 0;
-  font-size: 40px;
-  line-height: 1.15;
-  color: var(--navy);
-}
-.artwork-artist {
-  color: var(--muted);
-}
-.artwork-specs {
-  width: 100%;
-  border-top: 1px solid var(--line);
-}
-.artwork-specs > div {
-  display: grid;
-  grid-template-columns: 130px 1fr;
-  gap: 12px;
-  padding: 10px 0;
-  border-bottom: 1px solid var(--line);
-}
-.artwork-specs dt {
-  color: var(--muted);
-}
-.artwork-specs dd {
-  color: var(--navy);
-  font-weight: 600;
-}
-.artwork-price strong {
-  display: block;
-  font-size: 30px;
-  color: var(--navy);
-}
-.artwork-price small {
-  color: var(--muted);
+.certificate {
+  text-decoration: none;
 }
 .shipping-notice {
   display: flex;
@@ -243,17 +197,74 @@
 }
 .shipping-notice .icon {
   flex: 0 0 auto;
+  color: var(--blue-dark);
 }
 .shipping-notice p + p {
   margin-top: 8px;
 }
-.artwork-detail .button:disabled {
+.shipping-notice a {
+  display: inline-block;
+  margin-top: 8px;
+  color: var(--orange);
+  font-weight: 800;
+}
+.detail-info .shipping-notice {
+  margin-top: 20px;
+  background: transparent;
+  border: 1px solid var(--line);
+}
+.detail-actions form {
+  flex: 1;
+}
+.detail-actions form .button {
+  width: 100%;
+}
+.detail-actions .button:disabled {
   opacity: 0.55;
   cursor: not-allowed;
 }
-@media (max-width: 900px) {
-  .artwork-detail-grid {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 24px;
-  }
+
+/* ===== Keranjang (Pertemuan 3) ===== */
+.add-to-cart {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.add-to-cart p {
+  color: #c0392b;
+  font-size: 14px;
+}
+.cart-artwork-link strong {
+  color: var(--navy);
+}
+.cart-remove {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  color: #9aa1ad;
+}
+.cart-remove:hover {
+  color: #c0392b;
+}
+.account-cart-view .cart-layout {
+  margin: 0;
+}
+/* Di uks.css semua <div> di ringkasan dianggap baris "Total", jadi kotak info diatur ulang */
+.order-summary > .shipping-notice {
+  justify-content: flex-start;
+  margin: 0 0 18px;
+  padding: 16px;
+  border-top: 0;
+}
+.order-summary .shipping-notice p {
+  display: block;
+  margin: 0;
+}
+.order-summary .shipping-notice p + p {
+  margin-top: 8px;
+}
+.order-summary .button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
 }

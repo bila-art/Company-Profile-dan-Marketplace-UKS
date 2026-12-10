@@ -8,6 +8,18 @@ const iconPaths: Record<string, ReactNode> = {
       <path d="M4 6h16M7 12h10M10 18h4" />
     </>
   ),
+  cart: (
+    <>
+      <path d="M3 4h2l2.2 10.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.6L20 7H6" />
+      <circle cx="10" cy="20" r="1" />
+      <circle cx="17" cy="20" r="1" />
+    </>
+  ),
+  trash: (
+    <>
+      <path d="M4 7h16M9 7V4h6v3m3 0-1 14H7L6 7m4 4v6m4-6v6" />
+    </>
+  ),
   search: (
     <>
       <circle cx="11" cy="11" r="7" />

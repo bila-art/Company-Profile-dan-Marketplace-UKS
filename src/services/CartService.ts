@@ -1,0 +1,50 @@
+import {
+  deleteCartItem,
+  fetchArtworkById,
+  fetchCartId,
+  fetchCartItems,
+  insertCart,
+  insertCartItem,
+} from "@/gateways/SupabaseGateway";
+import type { CartItem } from "@/lib/types/cart";
+import { toArtwork } from "./CatalogService";
+
+// =========================================================
+// CartService: aturan keranjang belanja.
+// - Setiap pembeli punya 1 keranjang.
+// - Karya hanya 1 unit, jadi tidak ada jumlah dan tidak boleh dobel.
+// - Karya yang sudah terjual tidak bisa dimasukkan.
+// Data keranjang tidak di-cache karena berbeda untuk tiap pembeli.
+// =========================================================
+
+export async function getCart(userId: string): Promise<CartItem[]> {
+  const cartId = await fetchCartId(userId);
+  if (!cartId) return []; // belum pernah memasukkan apa pun
+
+  const rows = await fetchCartItems(cartId);
+  return rows.flatMap((row) => (row.artworks ? [{ id: row.id, artwork: toArtwork(row.artworks) }] : []));
+}
+
+// Mengembalikan pesan error, atau null bila berhasil
+export async function addToCart(userId: string, artworkId: string): Promise<string | null> {
+  // Status dicek langsung ke database, siapa tahu karyanya baru saja terjual
+  const artwork = await fetchArtworkById(artworkId);
+  if (!artwork) return "Karya tidak ditemukan.";
+  if (artwork.status !== "AVAILABLE") return "Yah, karya ini sudah terjual.";
+
+  // Keranjang dibuat saat pertama kali dipakai
+  const cartId = (await fetchCartId(userId)) ?? (await insertCart(userId));
+  if (!cartId) return "Keranjang gagal dibuat. Coba lagi, ya.";
+
+  // Sudah ada di keranjang: tidak perlu ditambah lagi
+  const items = await fetchCartItems(cartId);
+  if (items.some((item) => item.artworks?.id === artworkId)) return null;
+
+  const success = await insertCartItem(cartId, artworkId);
+  return success ? null : "Gagal memasukkan ke keranjang. Coba lagi, ya.";
+}
+
+export async function removeFromCart(userId: string, itemId: string): Promise<void> {
+  const cartId = await fetchCartId(userId);
+  if (cartId) await deleteCartItem(cartId, itemId);
+}
