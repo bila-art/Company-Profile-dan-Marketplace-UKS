@@ -13,7 +13,12 @@ export default function AccountMenuItems({ onNavigate }: { onNavigate?: () => vo
 
   return (
     <>
-      <Link href="/akun/koleksi" className={activeClass("/akun/koleksi")} onClick={onNavigate}>
+      <Link
+        href="/akun/koleksi"
+        // startsWith: tab tetap aktif saat membuka detail karya
+        className={pathname.startsWith("/akun/koleksi") ? "active" : ""}
+        onClick={onNavigate}
+      >
         <Icon name="grid" />
         Koleksi
       </Link>

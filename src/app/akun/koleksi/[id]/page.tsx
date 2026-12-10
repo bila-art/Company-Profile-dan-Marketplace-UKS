@@ -1,0 +1,14 @@
+import type { Metadata } from "next";
+import { Suspense } from "react";
+import ArtworkDetailContent from "@/components/catalog/ArtworkDetailContent";
+
+export const metadata: Metadata = { title: "Detail Karya" };
+
+// Detail karya di dalam akun pembeli (menu akun tetap tampil)
+export default function AccountArtworkPage({ params }: PageProps<"/akun/koleksi/[id]">) {
+  return (
+    <Suspense fallback={<p>Memuat karya...</p>}>
+      <ArtworkDetailContent params={params} basePath="/akun/koleksi" />
+    </Suspense>
+  );
+}

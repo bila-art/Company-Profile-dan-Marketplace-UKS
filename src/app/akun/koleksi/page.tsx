@@ -10,7 +10,7 @@ export default function AccountCollectionPage() {
       <h1>
         <em>Koleksi</em>
       </h1>
-      <CatalogContent />
+      <CatalogContent basePath="/akun/koleksi" />
     </>
   );
 }

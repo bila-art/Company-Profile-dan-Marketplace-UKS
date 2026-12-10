@@ -111,3 +111,149 @@
   justify-content: center;
   gap: 12px;
 }
+
+/* ===== Katalog karya (Pertemuan 2) ===== */
+.catalog-empty {
+  color: var(--muted);
+  padding: 48px 20px;
+  text-align: center;
+  border-radius: 20px;
+  background: var(--pale);
+}
+.product-image {
+  display: block;
+}
+.product-image > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.product-link {
+  margin-left: auto;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--orange);
+  color: white;
+}
+
+/* ===== Detail karya ===== */
+.artwork-detail {
+  width: 100%;
+}
+.artwork-detail .breadcrumbs {
+  display: flex;
+  gap: 8px;
+  margin: 0 0 24px;
+  padding: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+.artwork-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 40px;
+  align-items: start;
+}
+.artwork-detail .main-art {
+  width: 100%;
+  height: auto;
+  border-radius: 23px;
+  overflow: hidden;
+}
+.artwork-detail .main-art img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.detail-thumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+.detail-thumbs button {
+  width: 72px;
+  height: 72px;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  overflow: hidden;
+}
+.detail-thumbs button.active {
+  border-color: var(--orange);
+}
+.detail-thumbs img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.artwork-detail .detail-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 0;
+}
+.artwork-detail .detail-info h1 {
+  margin: 0;
+  font-size: 40px;
+  line-height: 1.15;
+  color: var(--navy);
+}
+.artwork-artist {
+  color: var(--muted);
+}
+.artwork-specs {
+  width: 100%;
+  border-top: 1px solid var(--line);
+}
+.artwork-specs > div {
+  display: grid;
+  grid-template-columns: 130px 1fr;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+.artwork-specs dt {
+  color: var(--muted);
+}
+.artwork-specs dd {
+  color: var(--navy);
+  font-weight: 600;
+}
+.artwork-price strong {
+  display: block;
+  font-size: 30px;
+  color: var(--navy);
+}
+.artwork-price small {
+  color: var(--muted);
+}
+.shipping-notice {
+  display: flex;
+  gap: 12px;
+  width: 100%;
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--pale);
+  color: var(--navy);
+  font-size: 14px;
+}
+.shipping-notice .icon {
+  flex: 0 0 auto;
+}
+.shipping-notice p + p {
+  margin-top: 8px;
+}
+.artwork-detail .button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+@media (max-width: 900px) {
+  .artwork-detail-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+}

@@ -1,6 +1,7 @@
 import { io } from "next/cache";
 import { createSupabasePublicClient } from "@/lib/supabase/public";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import type { ArtworkRow } from "@/lib/types/artwork";
 import type { UserProfile } from "@/lib/types/auth";
 import type { Activity, OrgProfile } from "@/lib/types/content";
 
@@ -45,6 +46,55 @@ export async function fetchActivities(): Promise<Activity[]> {
   } catch (err) {
     console.error("Koneksi ke Supabase gagal (activities):", err);
     return [];
+  }
+}
+
+// ---------------------------------------------------------
+// Katalog karya (data publik).
+// artwork_images(...) = ikut mengambil gambar milik karya tersebut (relasi tabel)
+// ---------------------------------------------------------
+
+const ARTWORK_COLUMNS =
+  "id, title, description, category, price, weight_gram, status, artwork_images(image_url, is_primary, sort_order)";
+
+// Ambil semua karya, yang terbaru dulu
+export async function fetchArtworks(): Promise<ArtworkRow[]> {
+  try {
+    const supabase = createSupabasePublicClient();
+    const { data, error } = await supabase
+      .from("artworks")
+      .select(ARTWORK_COLUMNS)
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      console.error("Gagal mengambil artworks:", error.message);
+      return [];
+    }
+    return data ?? [];
+  } catch (err) {
+    console.error("Koneksi ke Supabase gagal (artworks):", err);
+    return [];
+  }
+}
+
+// Ambil 1 karya berdasarkan id. null bila tidak ditemukan
+export async function fetchArtworkById(id: string): Promise<ArtworkRow | null> {
+  try {
+    const supabase = createSupabasePublicClient();
+    const { data, error } = await supabase
+      .from("artworks")
+      .select(ARTWORK_COLUMNS)
+      .eq("id", id)
+      .maybeSingle();
+
+    if (error) {
+      console.error("Gagal mengambil karya:", error.message);
+      return null;
+    }
+    return data;
+  } catch (err) {
+    console.error("Koneksi ke Supabase gagal (artworks):", err);
+    return null;
   }
 }
 

@@ -3,6 +3,23 @@ import type { ReactNode } from "react";
 // Kumpulan ikon SVG dari desain Figma Make.
 // Cara pakai: <Icon name="arrow" size={18} />
 const iconPaths: Record<string, ReactNode> = {
+  filter: (
+    <>
+      <path d="M4 6h16M7 12h10M10 18h4" />
+    </>
+  ),
+  search: (
+    <>
+      <circle cx="11" cy="11" r="7" />
+      <path d="m20 20-4-4" />
+    </>
+  ),
+  package: (
+    <>
+      <path d="m12 3 9 4.5v9L12 21l-9-4.5v-9Z" />
+      <path d="m3 7.5 9 4.5 9-4.5M12 12v9" />
+    </>
+  ),
   grid: (
     <>
       <rect x="3" y="3" width="7" height="7" rx="1.5" />

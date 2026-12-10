@@ -40,16 +40,22 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="id" className={`${jakarta.variable} ${caveat.variable}`} data-scroll-behavior="smooth">
       <body>
         <div className="app">
-          <HideOnAuth>
-            {/* Sesi dibaca saat request. Sambil menunggu, tampil Navbar tanpa login */}
-            <Suspense fallback={<Navbar user={null} />}>
-              <NavbarSession />
-            </Suspense>
-          </HideOnAuth>
+          {/* HideOnAuth membaca alamat halaman. Di halaman dinamis (mis. /koleksi/[id])
+              alamatnya baru diketahui saat request, jadi dibungkus Suspense */}
+          <Suspense>
+            <HideOnAuth>
+              {/* Sesi dibaca saat request. Sambil menunggu, tampil Navbar tanpa login */}
+              <Suspense fallback={<Navbar user={null} />}>
+                <NavbarSession />
+              </Suspense>
+            </HideOnAuth>
+          </Suspense>
           {children}
-          <HideOnAuth>
-            <Footer profile={profile} />
-          </HideOnAuth>
+          <Suspense>
+            <HideOnAuth>
+              <Footer profile={profile} />
+            </HideOnAuth>
+          </Suspense>
         </div>
       </body>
     </html>

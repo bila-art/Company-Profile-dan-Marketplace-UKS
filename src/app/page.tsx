@@ -4,6 +4,7 @@ import { ButtonLink } from "@/components/ui/Button";
 import FeaturedCarousel from "@/components/home/FeaturedCarousel";
 import ActivityGrid from "@/components/activities/ActivityGrid";
 import ActivityEmptyState from "@/components/activities/ActivityEmptyState";
+import { getFeaturedArtworks } from "@/services/CatalogService";
 import { getOrgProfile, getUpcomingActivities } from "@/services/ContentService";
 import { toInstagramLink, toWhatsAppLink } from "@/lib/utils/socialLinks";
 
@@ -20,6 +21,7 @@ export default async function HomePage() {
   // Ambil data dari Supabase lewat service
   const profile = await getOrgProfile();
   const upcomingActivities = await getUpcomingActivities(3);
+  const featuredArtworks = await getFeaturedArtworks(3);
 
   const whatsappLink = toWhatsAppLink(profile.phone);
   const instagramLink = toInstagramLink(profile.instagram);
@@ -69,13 +71,13 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* ===== Koleksi pilihan (contoh, diganti data artworks di Pertemuan 2) ===== */}
+      {/* ===== Koleksi pilihan (3 karya terbaru dari tabel artworks) ===== */}
       <section className="featured section-pad">
         <SectionTitle center accent="Pilihan">
           Koleksi
         </SectionTitle>
-        <p className="section-intro">Karya pilihan yang paling banyak dilirik minggu ini.</p>
-        <FeaturedCarousel />
+        <p className="section-intro">Karya terbaru dari teman-teman UKS.</p>
+        <FeaturedCarousel artworks={featuredArtworks} />
         <ButtonLink href="/koleksi" variant="outline" icon="arrow">
           Lihat Semua Koleksi
         </ButtonLink>
