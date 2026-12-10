@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { logoutAction } from "@/app/auth/actions";
+import LogoutButton from "@/components/auth/LogoutButton";
 import Icon from "@/components/ui/Icon";
 import Logo from "@/components/ui/Logo";
 import { ButtonLink } from "@/components/ui/Button";
@@ -46,19 +46,15 @@ export default function Navbar({ user }: { user: UserProfile | null }) {
         <div className="nav-actions">
           {user ? (
             <>
-              {/* Sudah login: nama depan, link dashboard (admin), tombol keluar */}
-              <span className="desktop-only" title={user.full_name || user.email}>
-                <strong>{(user.full_name || user.email).split(" ")[0].slice(0, 10)}</strong>
-              </span>
+              {/* Sudah login: nama depan (link ke akun), link dashboard (admin), tombol keluar */}
+              {user.role === "BUYER" && (
+                <Link href="/akun" className="desktop-only" title="Akun Saya">
+                  <strong>{(user.full_name || user.email).split(" ")[0].slice(0, 10)}</strong>
+                </Link>
+              )}
               {user.role === "ADMIN" && <Link href="/admin">Dashboard</Link>}
-              <form action={logoutAction}>
-                <button type="submit" className="button button-primary desktop-only">
-                  Keluar
-                </button>
-                <button type="submit" className="buy-pill mobile-login-pill mobile-only">
-                  Keluar
-                </button>
-              </form>
+              <LogoutButton className="button button-primary desktop-only">Keluar</LogoutButton>
+              <LogoutButton className="buy-pill mobile-login-pill mobile-only">Keluar</LogoutButton>
             </>
           ) : (
             <>
@@ -93,6 +89,16 @@ export default function Navbar({ user }: { user: UserProfile | null }) {
             {link.label}
           </Link>
         ))}
+        {user?.role === "BUYER" && (
+          <Link
+            href="/akun"
+            className={isActive("/akun") ? "active" : ""}
+            onClick={() => setMenuOpen(false)}
+          >
+            <span>0{NAV_LINKS.length + 1}</span>
+            Akun Saya
+          </Link>
+        )}
       </div>
     </>
   );

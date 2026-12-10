@@ -37,7 +37,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   const profile = await getOrgProfile();
 
   return (
-    <html lang="id" className={`${jakarta.variable} ${caveat.variable}`}>
+    <html lang="id" className={`${jakarta.variable} ${caveat.variable}`} data-scroll-behavior="smooth">
       <body>
         <div className="app">
           <HideOnAuth>

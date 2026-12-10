@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { logoutAction } from "@/app/auth/actions";
+import LogoutButton from "@/components/auth/LogoutButton";
 import { getCurrentUser } from "@/services/AuthService";
 
 export const metadata: Metadata = { title: "Dashboard Admin" };
@@ -16,11 +16,7 @@ async function AdminContent() {
       <p style={{ margin: "12px 0 28px" }}>
         Halo, {user.full_name || user.email}. Kelola karya akan hadir di Pertemuan 5.
       </p>
-      <form action={logoutAction}>
-        <button type="submit" className="button button-outline">
-          Keluar
-        </button>
-      </form>
+      <LogoutButton className="button button-outline">Keluar</LogoutButton>
     </>
   );
 }

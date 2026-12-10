@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 
 // proxy.ts (dulu bernama middleware) berjalan SEBELUM halaman dibuka.
 // Tugasnya: (1) memperbarui cookie sesi Supabase,
-//           (2) menolak pengunjung yang belum login dari halaman admin.
+//           (2) menolak pengunjung yang belum login dari halaman akun & admin.
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
 
@@ -36,6 +36,10 @@ export async function proxy(request: NextRequest) {
   const isAdminPage = path.startsWith("/admin") && path !== "/admin/login";
   if (isAdminPage && !data) {
     return NextResponse.redirect(new URL("/admin/login", request.url));
+  }
+  const isAccountPage = path === "/akun" || path.startsWith("/akun/");
+  if (isAccountPage && !data) {
+    return NextResponse.redirect(new URL("/login", request.url));
   }
   // Pengecekan role ADMIN dilakukan di halaman admin (lihat app/admin/page.tsx)
 

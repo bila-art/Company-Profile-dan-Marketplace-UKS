@@ -1,3 +1,4 @@
+import { io } from "next/cache";
 import { createSupabasePublicClient } from "@/lib/supabase/public";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { UserProfile } from "@/lib/types/auth";
@@ -85,6 +86,9 @@ export async function signOut(): Promise<void> {
 
 // Ambil id & email pengguna yang sedang login (token diverifikasi, bukan sekadar dibaca)
 export async function fetchSessionUser(): Promise<{ id: string; email: string } | null> {
+  // getClaims() membaca jam sekarang (cek token kedaluwarsa).
+  // io() memberi tahu Next.js: bagian ini dijalankan saat ada request, bukan saat prerender.
+  await io();
   const supabase = await createSupabaseServerClient();
   const { data } = await supabase.auth.getClaims();
   if (!data) return null;
