@@ -59,3 +59,9 @@ Jangan mengubah atau menambah tabel/kolom di luar skema ini:
 ## 6. Aturan Git & GitHub
 
 - **Dilarang Commit/Push Otomatis:** Jangan pernah menjalankan perintah `git commit` atau `git push`. Seluruh proses staging, commit, dan push ke GitHub akan dilakukan secara manual oleh saya setelah meninjau kode.
+
+## 7. Referensi Desain UI/UX (`figma-reference/`)
+
+- **Hanya Bahan Referensi:** Folder `figma-reference/` berisi hasil ekspor kode mentah dari Figma Make yang hanya digunakan sebagai acuan desain visual (warna, tata letak, tipografi, dan komponen UI).
+- **Dilarang Menjalankan atau Mengimpor Langsung:** Jangan pernah menjalankan file di dalam `figma-reference/`, jangan menyalin mentah-mentah tanpa penyesuaian, dan jangan mengimpor komponen dari folder tersebut ke dalam `src/`.
+- **Cara Adaptasi:** Setiap membangun halaman atau komponen baru, baca desain dari `figma-reference/`, lalu tulis ulang komponennya secara bersih ke dalam `src/components/` atau `src/app/` sesuai struktur Next.js App Router, Tailwind CSS, dan aturan gaya kode proyek ini.
