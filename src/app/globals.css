@@ -268,3 +268,77 @@
   opacity: 0.55;
   cursor: not-allowed;
 }
+
+/* ===== Form alamat & ongkir (Pertemuan 3) ===== */
+/* Dropdown tidak memakai <label>, jadi gayanya disamakan dengan label form */
+.form-grid .field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: var(--navy);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.6;
+}
+.address-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.address-grid > * {
+  min-width: 0;
+}
+.address-grid .custom-select-trigger {
+  height: 52px;
+}
+.form-grid .custom-select-search input {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.address-grid small {
+  color: #c94343;
+  font-size: 13px;
+  font-weight: 500;
+}
+@media (max-width: 560px) {
+  .address-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.checkout-form .form-warning {
+  margin-top: 16px;
+  color: #c0392b;
+}
+.address-recap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  margin-bottom: 20px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  color: var(--navy);
+}
+.address-recap span {
+  color: var(--muted);
+}
+.address-recap button {
+  color: var(--orange);
+  font-weight: 800;
+}
+.shipping-options button {
+  text-align: left;
+}
+.shipping-options strong {
+  flex: 1;
+}
+.shipping-options small {
+  color: var(--muted);
+  font-weight: 400;
+}
+.checkout-form > .button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}

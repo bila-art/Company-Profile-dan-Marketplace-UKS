@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { getCurrentUser, saveLoginDestination } from "@/services/AuthService";
+import { getCities, getDistricts, getShippingOptions } from "@/services/ShippingService";
 
 // Dipanggil tombol "Beli Sekarang"
 export async function buyNowAction(artworkId: string) {
@@ -16,4 +17,21 @@ export async function buyNowAction(artworkId: string) {
 
   // Admin tidak berbelanja
   redirect(user.role === "BUYER" ? checkoutPath : "/admin");
+}
+
+// Action di bawah hanya untuk pengguna login, supaya kuota RajaOngkir tidak dipakai sembarang orang
+
+export async function getCitiesAction(provinceId: number) {
+  if (!(await getCurrentUser())) redirect("/login");
+  return getCities(provinceId);
+}
+
+export async function getDistrictsAction(cityId: number) {
+  if (!(await getCurrentUser())) redirect("/login");
+  return getDistricts(cityId);
+}
+
+export async function checkShippingAction(districtId: number, artworkIds: string[]) {
+  if (!(await getCurrentUser())) redirect("/login");
+  return getShippingOptions(districtId, artworkIds);
 }

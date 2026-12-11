@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import CheckoutView from "@/components/checkout/CheckoutView";
 import { getCurrentUser } from "@/services/AuthService";
 import { getLatestArtworks } from "@/services/CatalogService";
+import { getProvinces } from "@/services/ShippingService";
 
 export const metadata: Metadata = { title: "Checkout" };
 
@@ -22,7 +23,10 @@ async function CheckoutContent({ searchParams }: { searchParams: SearchParams })
   const artworks = await getLatestArtworks(ids);
   if (artworks.length === 0) notFound();
 
-  return <CheckoutView artworks={artworks} buyerName={user.full_name ?? ""} />;
+  // Isi dropdown provinsi sudah disiapkan sejak halaman dibuka
+  const provinces = await getProvinces();
+
+  return <CheckoutView artworks={artworks} buyerName={user.full_name ?? ""} provinces={provinces} />;
 }
 
 export default function CheckoutPage({ searchParams }: PageProps<"/akun/checkout">) {
