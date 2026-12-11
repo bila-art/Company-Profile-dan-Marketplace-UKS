@@ -8,7 +8,13 @@ import type { Region } from "@/lib/types/shipping";
 import type { RegionResult } from "@/services/ShippingService";
 
 // Alamat yang sudah lengkap, dikirim ke langkah pengiriman
-export type Address = { name: string; phone: string; fullAddress: string; districtId: number };
+export type Address = {
+  name: string;
+  phone: string;
+  fullAddress: string;
+  postalCode: string;
+  districtId: number;
+};
 
 type AddressFormProps = {
   buyerName: string;
@@ -79,7 +85,7 @@ export default function AddressForm({ buyerName, provinces, onNext }: AddressFor
       nameOf(provinces.regions, provinceId),
     ].join(", ");
 
-    onNext({ name, phone, districtId, fullAddress: `${street}, ${area} ${postalCode}` });
+    onNext({ name, phone, districtId, postalCode, fullAddress: `${street}, ${area} ${postalCode}` });
   };
 
   return (

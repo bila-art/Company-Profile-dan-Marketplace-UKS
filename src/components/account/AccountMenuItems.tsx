@@ -26,11 +26,14 @@ export default function AccountMenuItems({ onNavigate }: { onNavigate?: () => vo
         <Icon name="cart" />
         Keranjang
       </Link>
-      {/* Pesanan belum dibuat, jadi tombolnya dinonaktifkan */}
-      <button type="button" disabled>
+      <Link
+        href="/akun/pesanan"
+        className={pathname.startsWith("/akun/pesanan") ? "active" : ""}
+        onClick={onNavigate}
+      >
         <Icon name="truck" />
-        Pesanan (segera hadir)
-      </button>
+        Pesanan Saya
+      </Link>
       <Link href="/akun" className={activeClass("/akun")} onClick={onNavigate}>
         <Icon name="user" />
         Profil Saya

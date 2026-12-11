@@ -1,9 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useState, useTransition } from "react";
-import { checkShippingAction } from "@/app/akun/checkout/actions";
+import { checkShippingAction, createOrderAction } from "@/app/akun/checkout/actions";
 import ShippingNotice from "@/components/catalog/ShippingNotice";
-import { ButtonLink } from "@/components/ui/Button";
+import { Button, ButtonLink } from "@/components/ui/Button";
 import Icon from "@/components/ui/Icon";
 import type { Artwork } from "@/lib/types/artwork";
 import type { ShippingOption } from "@/lib/types/shipping";
@@ -21,13 +22,15 @@ type CheckoutViewProps = {
 };
 
 // Halaman checkout untuk satu atau beberapa karya.
-// Pembayaran (Midtrans) dibuat di tahap berikutnya.
+// Pesanan disimpan dengan status menunggu pembayaran. Midtrans dibuat di tahap berikutnya.
 export default function CheckoutView({ artworks, buyerName, provinces }: CheckoutViewProps) {
   const [step, setStep] = useState(2); // 2 = alamat, 3 = pengiriman
   const [address, setAddress] = useState<Address | null>(null);
   const [shippingResult, setShippingResult] = useState<ShippingResult | null>(null);
   const [shipping, setShipping] = useState<ShippingOption | null>(null); // layanan kirim terpilih
+  const [orderError, setOrderError] = useState("");
   const [, startTransition] = useTransition();
+  const [saving, startSaving] = useTransition(); // true selama pesanan disimpan
 
   // Karya yang sudah terjual tidak ikut dibayar
   const available = artworks.filter((artwork) => artwork.status === "AVAILABLE");
@@ -51,6 +54,7 @@ export default function CheckoutView({ artworks, buyerName, provinces }: Checkou
     setAddress(newAddress);
     setShippingResult(null);
     setShipping(null);
+    setOrderError("");
     setStep(3);
     window.scrollTo({ top: 0, behavior: "smooth" });
 
@@ -63,6 +67,26 @@ export default function CheckoutView({ artworks, buyerName, provinces }: Checkou
   const backToAddress = () => {
     setShipping(null);
     setStep(2);
+  };
+
+  const confirmOrder = () => {
+    if (!address || !shipping) return;
+    setOrderError("");
+
+    startSaving(async () => {
+      // Kalau berhasil, server langsung memindahkan ke halaman "Terima kasih"
+      const error = await createOrderAction({
+        artworkIds: available.map((artwork) => artwork.id),
+        recipientName: address.name,
+        phone: address.phone,
+        address: address.fullAddress,
+        postalCode: address.postalCode,
+        districtId: address.districtId,
+        courier: shipping.code,
+        courierService: shipping.service,
+      });
+      if (error) setOrderError(error);
+    });
   };
 
   return (
@@ -100,9 +124,17 @@ export default function CheckoutView({ artworks, buyerName, provinces }: Checkou
 
               <ShippingPicker result={shippingResult} selected={shipping} onSelect={setShipping} />
 
-              <button type="button" className="button button-primary" disabled>
-                Pembayaran segera hadir
-              </button>
+              <p className="checkout-terms">
+                Dengan memesan, kamu menyetujui <Link href="/syarat-ketentuan">Syarat & Ketentuan</Link> UKS
+              </p>
+              {orderError && (
+                <p className="form-warning" role="alert">
+                  {orderError}
+                </p>
+              )}
+              <Button onClick={confirmOrder} icon="arrow" disabled={!shipping || saving}>
+                {saving ? "Menyimpan pesanan..." : "Konfirmasi Pesanan"}
+              </Button>
             </div>
           )}
         </div>

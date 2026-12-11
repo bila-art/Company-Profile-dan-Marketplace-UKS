@@ -342,3 +342,25 @@
   opacity: 0.55;
   cursor: not-allowed;
 }
+
+/* ===== Pesanan (Pertemuan 3) ===== */
+.checkout-terms a {
+  color: var(--orange);
+  font-weight: 800;
+}
+.button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.order-total {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 16px 0;
+  color: var(--muted);
+}
+.order-total strong {
+  color: var(--navy);
+}
+

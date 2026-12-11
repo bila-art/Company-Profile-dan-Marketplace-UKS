@@ -44,6 +44,17 @@ export async function addToCart(userId: string, artworkId: string): Promise<stri
   return success ? null : "Gagal memasukkan ke keranjang. Coba lagi, ya.";
 }
 
+// Dipakai setelah pesanan dibuat
+export async function removeArtworksFromCart(userId: string, artworkIds: string[]): Promise<void> {
+  const cartId = await fetchCartId(userId);
+  if (!cartId) return;
+
+  const items = await fetchCartItems(cartId);
+  for (const item of items) {
+    if (item.artworks && artworkIds.includes(item.artworks.id)) await deleteCartItem(cartId, item.id);
+  }
+}
+
 export async function removeFromCart(userId: string, itemId: string): Promise<void> {
   const cartId = await fetchCartId(userId);
   if (cartId) await deleteCartItem(cartId, itemId);

@@ -10,12 +10,13 @@ type ButtonProps = {
   icon?: string;
   onClick?: () => void;
   type?: "button" | "submit";
+  disabled?: boolean;
 };
 
 // Tombol biasa (untuk aksi di halaman, contoh: menutup modal)
-export function Button({ children, variant = "primary", icon, onClick, type = "button" }: ButtonProps) {
+export function Button({ children, variant = "primary", icon, onClick, type = "button", disabled }: ButtonProps) {
   return (
-    <button type={type} className={`button button-${variant}`} onClick={onClick}>
+    <button type={type} className={`button button-${variant}`} onClick={onClick} disabled={disabled}>
       {children}
       {icon && <Icon name={icon} size={18} />}
     </button>

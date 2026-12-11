@@ -1,10 +1,12 @@
 import { io } from "next/cache";
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabasePublicClient } from "@/lib/supabase/public";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { ArtworkRow } from "@/lib/types/artwork";
 import type { UserProfile } from "@/lib/types/auth";
 import type { CartItemRow } from "@/lib/types/cart";
 import type { Activity, OrgProfile } from "@/lib/types/content";
+import type { Order, OrderInsert, OrderItemInsert } from "@/lib/types/order";
 
 // =========================================================
 // SupabaseGateway: satu-satunya tempat query ke database.
@@ -223,4 +225,48 @@ export async function deleteCartItem(cartId: string, itemId: string): Promise<vo
   const { error } = await supabase.from("cart_items").delete().eq("id", itemId).eq("cart_id", cartId);
 
   if (error) console.error("Gagal menghapus cart_items:", error.message);
+}
+
+// ---------------------------------------------------------
+// Pesanan.
+// Menulis memakai client ADMIN (kunci rahasia), membaca memakai client SERVER (kena RLS).
+// ---------------------------------------------------------
+
+// Simpan pesanan beserta isinya. true = berhasil
+export async function insertOrder(order: OrderInsert, items: OrderItemInsert[]): Promise<boolean> {
+  const supabase = createSupabaseAdminClient();
+
+  const { error } = await supabase.from("orders").insert(order);
+  if (error) {
+    console.error("Gagal menyimpan orders:", error.message);
+    return false;
+  }
+
+  const { error: itemError } = await supabase.from("order_items").insert(items);
+  if (itemError) {
+    console.error("Gagal menyimpan order_items:", itemError.message);
+    // Hapus lagi pesanannya supaya tidak ada pesanan tanpa isi
+    await supabase.from("orders").delete().eq("id", order.id);
+    return false;
+  }
+  return true;
+}
+
+// Semua pesanan milik pembeli, yang terbaru dulu. null bila gagal dimuat
+export async function fetchOrders(userId: string): Promise<Order[] | null> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from("orders")
+    .select(
+      `id, order_code, status, courier, courier_service, shipping_cost, total_amount, tracking_number, created_at,
+       order_items(id, price, artworks(${ARTWORK_COLUMNS}))`
+    )
+    .eq("user_id", userId)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    console.error("Gagal mengambil orders:", error.message);
+    return null;
+  }
+  return data as unknown as Order[];
 }
