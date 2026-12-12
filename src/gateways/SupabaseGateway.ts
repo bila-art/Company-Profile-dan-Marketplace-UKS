@@ -6,7 +6,8 @@ import type { ArtworkRow } from "@/lib/types/artwork";
 import type { UserProfile } from "@/lib/types/auth";
 import type { CartItemRow } from "@/lib/types/cart";
 import type { Activity, OrgProfile } from "@/lib/types/content";
-import type { Order, OrderInsert, OrderItemInsert } from "@/lib/types/order";
+import type { Order, OrderDetail, OrderInsert, OrderItemInsert, OrderStatus } from "@/lib/types/order";
+import type { PaymentRow } from "@/lib/types/payment";
 
 // =========================================================
 // SupabaseGateway: satu-satunya tempat query ke database.
@@ -258,7 +259,7 @@ export async function fetchOrders(userId: string): Promise<Order[] | null> {
   const { data, error } = await supabase
     .from("orders")
     .select(
-      `id, order_code, status, courier, courier_service, shipping_cost, total_amount, tracking_number, created_at,
+      `id, order_code, status, courier, courier_service, shipping_cost, total_amount, tracking_number, created_at, cancelled_at,
        order_items(id, price, artworks(${ARTWORK_COLUMNS}))`
     )
     .eq("user_id", userId)
@@ -269,4 +270,119 @@ export async function fetchOrders(userId: string): Promise<Order[] | null> {
     return null;
   }
   return data as unknown as Order[];
+}
+
+// Satu pesanan lengkap berdasarkan kode. Memakai client SERVER, jadi RLS memastikan
+// pesanan milik orang lain tidak ikut terbaca (hasilnya null)
+export async function fetchOrderByCode(orderCode: string): Promise<OrderDetail | null> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from("orders")
+    .select(
+      `id, order_code, status, recipient_name, phone, address, postal_code, courier, courier_service,
+       subtotal, shipping_cost, total_amount, tracking_number, created_at, cancelled_at,
+       order_items(id, price, artworks(${ARTWORK_COLUMNS})),
+       payments(payment_type, transaction_status, paid_at)`
+    )
+    .eq("order_code", orderCode)
+    .maybeSingle();
+
+  if (error) console.error("Gagal mengambil orders:", error.message);
+  return (data as unknown as OrderDetail) ?? null;
+}
+
+// ---------------------------------------------------------
+// Pembayaran. Semuanya memakai client ADMIN karena ditulis server / webhook.
+// ---------------------------------------------------------
+
+const PAYMENT_COLUMNS =
+  "id, order_id, midtrans_order_id, transaction_id, payment_type, transaction_status, gross_amount, snap_token, paid_at";
+
+export async function fetchPaymentByOrderId(orderId: string): Promise<PaymentRow | null> {
+  const supabase = createSupabaseAdminClient();
+  const { data, error } = await supabase
+    .from("payments")
+    .select(PAYMENT_COLUMNS)
+    .eq("order_id", orderId)
+    .maybeSingle();
+
+  if (error) console.error("Gagal mengambil payments:", error.message);
+  return (data as PaymentRow | null) ?? null;
+}
+
+export async function fetchPaymentByMidtransOrderId(midtransOrderId: string): Promise<PaymentRow | null> {
+  const supabase = createSupabaseAdminClient();
+  const { data, error } = await supabase
+    .from("payments")
+    .select(PAYMENT_COLUMNS)
+    .eq("midtrans_order_id", midtransOrderId)
+    .maybeSingle();
+
+  if (error) console.error("Gagal mengambil payments:", error.message);
+  return (data as PaymentRow | null) ?? null;
+}
+
+export async function insertPayment(payment: Omit<PaymentRow, "transaction_id" | "payment_type" | "transaction_status" | "paid_at">): Promise<boolean> {
+  const supabase = createSupabaseAdminClient();
+  const { error } = await supabase.from("payments").insert(payment);
+
+  if (error) console.error("Gagal menyimpan payments:", error.message);
+  return !error;
+}
+
+export async function updatePayment(
+  paymentId: string,
+  fields: Partial<Omit<PaymentRow, "id" | "order_id" | "midtrans_order_id">> & { notification_payload?: unknown }
+): Promise<void> {
+  const supabase = createSupabaseAdminClient();
+  const { error } = await supabase.from("payments").update(fields).eq("id", paymentId);
+
+  if (error) console.error("Gagal memperbarui payments:", error.message);
+}
+
+// Ubah status pesanan HANYA bila sekarang masih PENDING.
+// true = baris berhasil diubah. Notifikasi ulang akan mendapat false, jadi tidak diproses dua kali.
+export async function updateOrderStatusIfPending(orderId: string, status: OrderStatus): Promise<boolean> {
+  const supabase = createSupabaseAdminClient();
+  const { data, error } = await supabase
+    .from("orders")
+    // Pesanan dibatalkan: catat juga kapan terjadinya
+    .update({ status, ...(status === "CANCELLED" && { cancelled_at: new Date().toISOString() }) })
+    .eq("id", orderId)
+    .eq("status", "PENDING")
+    .select("id");
+
+  if (error) console.error("Gagal memperbarui orders:", error.message);
+  return (data?.length ?? 0) > 0;
+}
+
+// Tandai semua karya dalam pesanan sebagai SOLD (setelah pembayaran lunas)
+export async function markOrderArtworksSold(orderId: string): Promise<void> {
+  const supabase = createSupabaseAdminClient();
+  const { data: items, error } = await supabase.from("order_items").select("artwork_id").eq("order_id", orderId);
+  if (error || !items) {
+    console.error("Gagal mengambil order_items:", error?.message);
+    return;
+  }
+
+  const { error: updateError } = await supabase
+    .from("artworks")
+    .update({ status: "SOLD", updated_at: new Date().toISOString() })
+    .in("id", items.map((item) => item.artwork_id));
+  if (updateError) console.error("Gagal mengubah artworks menjadi SOLD:", updateError.message);
+}
+
+// Dari daftar karya, mana yang sedang "ditahan" pesanan lain yang menunggu pembayaran.
+// Pesanan PENDING yang lebih lama dari batas waktu bayar tidak dihitung lagi.
+export async function fetchHeldArtworkIds(artworkIds: string[], since: string): Promise<string[]> {
+  const supabase = createSupabaseAdminClient();
+  const { data, error } = await supabase
+    .from("order_items")
+    .select("artwork_id, orders!inner(status, created_at)")
+    .in("artwork_id", artworkIds)
+    .eq("orders.status", "PENDING")
+    .gte("orders.created_at", since);
+
+  if (error) console.error("Gagal mengecek karya yang ditahan:", error.message);
+  return (data ?? []).map((row) => row.artwork_id);
 }

@@ -1,24 +1,25 @@
-import { Button, ButtonLink } from "@/components/ui/Button";
+import { ButtonLink } from "@/components/ui/Button";
 import Icon from "@/components/ui/Icon";
+import PayButton from "./PayButton";
 import type { Order, OrderStatus } from "@/lib/types/order";
 import { formatRupiah } from "@/lib/utils/formatRupiah";
 import { toArtwork } from "@/services/CatalogService";
 
-const STATUS_LABELS: Record<OrderStatus, string> = {
+export const STATUS_LABELS: Record<OrderStatus, string> = {
   PENDING: "Menunggu Pembayaran",
-  PAID: "Sudah Dibayar",
+  PAID: "Dikemas", // sudah dibayar -> langsung masuk proses dikemas
   PROCESSING: "Dikemas",
   SHIPPED: "Dikirim",
   COMPLETED: "Selesai",
   CANCELLED: "Dibatalkan",
 };
 
-const STEPS = ["Menunggu Pembayaran / Sudah Dibayar", "Dikemas", "Dikirim", "Selesai"];
+const STEPS = ["Menunggu Pembayaran", "Dikemas", "Dikirim", "Selesai"];
 
 // Sampai langkah ke berapa pesanan berjalan (indeks pada STEPS)
 const PROGRESS: Record<OrderStatus, number> = {
   PENDING: 0,
-  PAID: 0,
+  PAID: 1,
   PROCESSING: 1,
   SHIPPED: 2,
   COMPLETED: 3,
@@ -83,7 +84,16 @@ export default function OrderList({ orders }: { orders: Order[] }) {
             </p>
             {order.tracking_number && <p>Nomor resi: {order.tracking_number}</p>}
 
-            {!cancelled && (
+            {cancelled ? (
+              <div className="tracking-line cancelled">
+                <span>
+                  <i>
+                    <Icon name="close" size={12} />
+                  </i>
+                  Dibatalkan
+                </span>
+              </div>
+            ) : (
               <div className="tracking-line">
                 {STEPS.map((step, index) => (
                   <span className={index <= PROGRESS[order.status] ? "done" : ""} key={step}>
@@ -94,12 +104,13 @@ export default function OrderList({ orders }: { orders: Order[] }) {
               </div>
             )}
 
-            {/* Tombol bayar aktif setelah Midtrans dipasang (Pertemuan 4) */}
-            {order.status === "PENDING" && (
-              <div className="order-detail-action">
-                <Button disabled>Pembayaran segera hadir</Button>
-              </div>
-            )}
+            {/* Pesanan belum dibayar: tombol Bayar. Selain itu hanya tautan detail */}
+            <div className="order-detail-action">
+              {order.status === "PENDING" && <PayButton orderCode={order.order_code} />}
+              <ButtonLink href={`/akun/pesanan/${order.order_code}`} variant="outline">
+                Lihat Detail
+              </ButtonLink>
+            </div>
           </div>
         );
       })}

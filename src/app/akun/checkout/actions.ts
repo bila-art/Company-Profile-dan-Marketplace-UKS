@@ -38,13 +38,13 @@ export async function checkShippingAction(districtId: number, artworkIds: string
   return getShippingOptions(districtId, artworkIds);
 }
 
-// Tombol "Konfirmasi Pesanan". Mengembalikan pesan error bila gagal
-export async function createOrderAction(input: NewOrderInput) {
+// Tombol "Bayar Sekarang": membuat pesanan (status menunggu pembayaran).
+// Hasilnya kode pesanan, lalu browser langsung membuka popup pembayaran Midtrans.
+export async function createOrderAction(
+  input: NewOrderInput
+): Promise<{ orderCode: string; error: null } | { orderCode: null; error: string }> {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
 
-  const result = await createOrder(user.id, input);
-  if (result.error !== null) return result.error;
-
-  redirect(`/akun/pesanan/berhasil?kode=${result.orderCode}`);
+  return createOrder(user.id, input);
 }

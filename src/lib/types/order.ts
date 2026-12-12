@@ -52,5 +52,16 @@ export type Order = {
   total_amount: number;
   tracking_number: string | null;
   created_at: string;
+  cancelled_at: string | null; // waktu pesanan dibatalkan
   order_items: { id: string; price: number; artworks: ArtworkRow | null }[];
+};
+
+// Pesanan lengkap untuk halaman detail: alamat penerima dan data pembayaran
+export type OrderDetail = Order & {
+  recipient_name: string;
+  phone: string;
+  address: string;
+  postal_code: string | null;
+  subtotal: number;
+  payments: { payment_type: string | null; transaction_status: string | null; paid_at: string | null }[];
 };

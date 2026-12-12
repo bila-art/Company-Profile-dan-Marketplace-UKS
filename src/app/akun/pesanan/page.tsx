@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import OrderList from "@/components/order/OrderList";
 import { getCurrentUser } from "@/services/AuthService";
@@ -9,6 +10,8 @@ export const metadata: Metadata = { title: "Pesanan Saya" };
 
 // Ambil pesanan milik pembeli yang sedang login
 async function OrdersContent() {
+  // Halaman ini memakai waktu & data pembeli: jangan dijalankan saat prerender, tunggu request asli
+  await connection();
   const user = await getCurrentUser();
   if (!user) redirect("/login");
 

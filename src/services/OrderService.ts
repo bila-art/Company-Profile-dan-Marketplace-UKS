@@ -1,14 +1,24 @@
-import { fetchOrders, insertOrder } from "@/gateways/SupabaseGateway";
+import { PAYMENT_WINDOW_HOURS, cancelTransaction } from "@/gateways/MidtransGateway";
+import {
+  fetchHeldArtworkIds,
+  fetchOrderByCode,
+  fetchOrders,
+  fetchPaymentByOrderId,
+  insertOrder,
+  updateOrderStatusIfPending,
+  updatePayment,
+} from "@/gateways/SupabaseGateway";
 import { hasSecretKey } from "@/lib/supabase/admin";
-import type { NewOrderInput, Order } from "@/lib/types/order";
+import type { NewOrderInput, Order, OrderDetail } from "@/lib/types/order";
 import { removeArtworksFromCart } from "./CartService";
 import { getLatestArtworks } from "./CatalogService";
+import { syncPaymentStatus } from "./PaymentService";
 import { getShippingOptions } from "./ShippingService";
 
 // =========================================================
 // OrderService: aturan membuat dan melihat pesanan.
 // - Harga, berat, dan ongkir selalu dihitung ulang di server.
-// - Pesanan baru berstatus PENDING (menunggu pembayaran, Pertemuan 4).
+// - Pesanan baru berstatus PENDING (menunggu pembayaran; dibayar lewat PaymentService).
 // - Karya baru ditandai SOLD setelah pembayaran lunas, bukan saat dipesan.
 // =========================================================
 
@@ -40,6 +50,13 @@ export async function createOrder(userId: string, input: NewOrderInput): Promise
   if (ids.length === 0 || artworks.length !== ids.length) return fail("Ada karya yang tidak ditemukan.");
   if (artworks.some((artwork) => artwork.status !== "AVAILABLE")) {
     return fail("Yah, ada karya yang baru saja terjual. Muat ulang halaman, ya.");
+  }
+
+  // Karya yang sedang ditahan pesanan lain (menunggu pembayaran) tidak boleh dipesan lagi
+  const since = new Date(Date.now() - PAYMENT_WINDOW_HOURS * 60 * 60 * 1000).toISOString();
+  const held = await fetchHeldArtworkIds(ids, since);
+  if (held.length > 0) {
+    return fail("Karya ini sedang menunggu pembayaran dari pesanan lain. Cek Pesanan Saya kalau itu pesananmu, ya.");
   }
 
   // 3) Tanya ulang ongkir ke RajaOngkir, lalu cocokkan dengan layanan yang dipilih pembeli
@@ -89,6 +106,49 @@ export async function createOrder(userId: string, input: NewOrderInput): Promise
   return { orderCode, error: null };
 }
 
+// Pembeli membatalkan pesanannya sendiri (hanya selama belum dibayar).
+// Mengembalikan pesan error, atau null bila berhasil.
+export async function cancelOrder(orderCode: string): Promise<string | null> {
+  if (!hasSecretKey()) return "Pesanan belum bisa dibatalkan karena SUPABASE_SECRET_KEY belum diisi.";
+
+  // Dibaca lewat client pembeli, jadi pesanan orang lain tidak akan ditemukan
+  const order = await fetchOrderByCode(orderCode);
+  if (!order) return "Pesanan tidak ditemukan.";
+  if (order.status === "CANCELLED") return null;
+
+  // Cek dulu ke Midtrans: kalau pembeli ternyata sudah membayar, pesanan tidak boleh dibatalkan
+  await syncPaymentStatus(order);
+  const latest = await fetchOrderByCode(orderCode);
+  if (latest?.status === "CANCELLED") return null;
+  if (latest?.status !== "PENDING") return "Pesanan ini sudah dibayar, jadi tidak bisa dibatalkan.";
+
+  // Batalkan juga di Midtrans supaya nomor VA / kode bayarnya mati
+  const payment = await fetchPaymentByOrderId(order.id);
+  if (payment) {
+    const result = await cancelTransaction(payment.midtrans_order_id);
+    if (!result.ok && !result.notFound) return "Gagal membatalkan pembayaran di Midtrans. Coba lagi, ya.";
+    await updatePayment(payment.id, { transaction_status: "cancel" });
+  }
+
+  // Pesanan batal -> tidak lagi menahan karya, karyanya bisa dipesan lagi
+  await updateOrderStatusIfPending(order.id, "CANCELLED");
+  return null;
+}
+
+// Satu pesanan milik pembeli yang login (null bila tidak ada atau bukan miliknya)
+export async function getOrderByCode(orderCode: string): Promise<OrderDetail | null> {
+  return fetchOrderByCode(orderCode);
+}
+
 export async function getOrders(userId: string): Promise<Order[] | null> {
-  return fetchOrders(userId);
+  const orders = await fetchOrders(userId);
+  if (!orders) return null;
+
+  // Pesanan yang masih menunggu bayar: cek ke Midtrans, siapa tahu sudah lunas.
+  // Dengan begitu status langsung benar walau webhook belum sampai (contoh: di localhost)
+  const pending = orders.filter((order) => order.status === "PENDING");
+  if (pending.length === 0) return orders;
+
+  await Promise.all(pending.map((order) => syncPaymentStatus(order)));
+  return (await fetchOrders(userId)) ?? orders;
 }

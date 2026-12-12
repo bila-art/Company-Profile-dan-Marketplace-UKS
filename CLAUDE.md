@@ -32,7 +32,7 @@ Jangan mengubah atau menambah tabel/kolom di luar skema ini:
   3. `cart_items` (`id`, `cart_id`, `artwork_id`, `added_at`)
   4. `artworks` (`id`, `title`, `description`, `category`, `price`, `weight_gram`, `status`, `created_at`, `updated_at`)
   5. `artwork_images` (`id`, `artwork_id`, `image_url`, `is_primary`, `sort_order`)
-  6. `orders` (`id`, `user_id`, `order_code`, `status`, `recipient_name`, `phone`, `address`, `city_id`, `postal_code`, `courier`, `courier_service`, `subtotal`, `shipping_cost`, `total_amount`, `tracking_number`, `created_at`)
+  6. `orders` (`id`, `user_id`, `order_code`, `status`, `recipient_name`, `phone`, `address`, `city_id`, `postal_code`, `courier`, `courier_service`, `subtotal`, `shipping_cost`, `total_amount`, `tracking_number`, `created_at`, `cancelled_at`)
   7. `order_items` (`id`, `order_id`, `artwork_id`, `price`, `weight_gram`)
   8. `payments` (`id`, `order_id`, `midtrans_order_id`, `transaction_id`, `payment_type`, `transaction_status`, `gross_amount`, `snap_token`, `notification_payload`, `paid_at`)
   9. `org_profile` (`id`, `name`, `about`, `vision`, `mission`, `email`, `phone`, `address`, `instagram`)

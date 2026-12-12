@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { checkShippingAction, createOrderAction } from "@/app/akun/checkout/actions";
 import ShippingNotice from "@/components/catalog/ShippingNotice";
@@ -11,6 +12,9 @@ import type { ShippingOption } from "@/lib/types/shipping";
 import { formatRupiah } from "@/lib/utils/formatRupiah";
 import type { RegionResult, ShippingResult } from "@/services/ShippingService";
 import AddressForm, { type Address } from "./AddressForm";
+import { isMethodAvailable } from "@/lib/paymentMethods";
+import { SnapScript, openSnapPayment } from "@/components/order/snapPay";
+import PaymentMethodPicker from "./PaymentMethodPicker";
 import ShippingPicker from "./ShippingPicker";
 
 const STEPS = ["Keranjang", "Alamat Pengiriman", "Pengiriman & Pembayaran", "Konfirmasi"];
@@ -22,12 +26,16 @@ type CheckoutViewProps = {
 };
 
 // Halaman checkout untuk satu atau beberapa karya.
-// Pesanan disimpan dengan status menunggu pembayaran. Midtrans dibuat di tahap berikutnya.
+// Alur: alamat -> pilih kurir & metode bayar -> "Bayar Sekarang".
+// Pesanan disimpan (menunggu pembayaran), lalu popup Midtrans langsung terbuka,
+// jadi pembeli tidak sempat lupa membayar.
 export default function CheckoutView({ artworks, buyerName, provinces }: CheckoutViewProps) {
+  const router = useRouter();
   const [step, setStep] = useState(2); // 2 = alamat, 3 = pengiriman
   const [address, setAddress] = useState<Address | null>(null);
   const [shippingResult, setShippingResult] = useState<ShippingResult | null>(null);
   const [shipping, setShipping] = useState<ShippingOption | null>(null); // layanan kirim terpilih
+  const [paymentMethod, setPaymentMethod] = useState<string | null>(null);
   const [orderError, setOrderError] = useState("");
   const [, startTransition] = useTransition();
   const [saving, startSaving] = useTransition(); // true selama pesanan disimpan
@@ -70,12 +78,12 @@ export default function CheckoutView({ artworks, buyerName, provinces }: Checkou
   };
 
   const confirmOrder = () => {
-    if (!address || !shipping) return;
+    if (!address || !shipping || !isMethodAvailable(paymentMethod, total)) return;
     setOrderError("");
 
     startSaving(async () => {
-      // Kalau berhasil, server langsung memindahkan ke halaman "Terima kasih"
-      const error = await createOrderAction({
+      // 1) Simpan pesanan (menunggu pembayaran)
+      const order = await createOrderAction({
         artworkIds: available.map((artwork) => artwork.id),
         recipientName: address.name,
         phone: address.phone,
@@ -85,12 +93,25 @@ export default function CheckoutView({ artworks, buyerName, provinces }: Checkou
         courier: shipping.code,
         courierService: shipping.service,
       });
-      if (error) setOrderError(error);
+      if (order.error !== null) {
+        setOrderError(order.error);
+        return;
+      }
+
+      // 2) Langsung buka popup Midtrans di halaman ini, tanpa halaman perantara.
+      //    Lunas -> halaman terima kasih. Popup ditutup sebelum lunas -> detail pesanan (ada tombol Bayar)
+      const message = await openSnapPayment(order.orderCode, paymentMethod ?? undefined, {
+        onPaid: () => router.push(`/akun/pesanan/hasil?kode=${order.orderCode}`),
+        onUnfinished: () => router.push(`/akun/pesanan/${order.orderCode}`),
+      });
+      // Popup gagal dibuka: pesanan sudah tersimpan, jadi arahkan ke detailnya
+      if (message) router.push(`/akun/pesanan/${order.orderCode}`);
     });
   };
 
   return (
     <>
+      <SnapScript />
       <div className="stepper">
         {STEPS.map((label, index) => (
           <div key={label} className={step >= index + 1 ? "active" : ""}>
@@ -109,7 +130,7 @@ export default function CheckoutView({ artworks, buyerName, provinces }: Checkou
 
           {step === 3 && address && (
             <div className="checkout-form">
-              <h2>Pengiriman</h2>
+              <h2>Pengiriman & Pembayaran</h2>
               <p>Total berat karya {weightKg.toLocaleString("id-ID")} kg. Pilih layanan kirimnya, ya.</p>
 
               <div className="address-recap">
@@ -124,6 +145,9 @@ export default function CheckoutView({ artworks, buyerName, provinces }: Checkou
 
               <ShippingPicker result={shippingResult} selected={shipping} onSelect={setShipping} />
 
+              <h3 style={{ margin: "28px 0 12px" }}>Metode Pembayaran</h3>
+              <PaymentMethodPicker selected={paymentMethod} total={total} onSelect={setPaymentMethod} />
+
               <p className="checkout-terms">
                 Dengan memesan, kamu menyetujui <Link href="/syarat-ketentuan">Syarat & Ketentuan</Link> UKS
               </p>
@@ -132,8 +156,8 @@ export default function CheckoutView({ artworks, buyerName, provinces }: Checkou
                   {orderError}
                 </p>
               )}
-              <Button onClick={confirmOrder} icon="arrow" disabled={!shipping || saving}>
-                {saving ? "Menyimpan pesanan..." : "Konfirmasi Pesanan"}
+              <Button onClick={confirmOrder} icon="arrow" disabled={!shipping || !isMethodAvailable(paymentMethod, total) || saving}>
+                {saving ? "Menyiapkan pembayaran..." : "Bayar Sekarang"}
               </Button>
             </div>
           )}
