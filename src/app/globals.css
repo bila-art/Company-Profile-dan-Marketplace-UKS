@@ -1541,3 +1541,80 @@ a.ac-profile-trigger {
 a.ac-profile-trigger:hover {
   background: #eef6fb;
 }
+
+/* Tombol "Kembali ke Koleksi" di halaman detail karya */
+.detail-back {
+  margin-bottom: 14px;
+  align-self: flex-start;
+  width: fit-content;
+}
+
+/* Tab kategori "Pesanan Saya" memakai <a>, jadi gayanya disamakan dengan tombol .category-row */
+.category-row a {
+  white-space: nowrap;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: white;
+  padding: 10px 17px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.category-row.order-filter-chips a.active {
+  border-color: var(--orange);
+  background: var(--orange);
+  color: white;
+  font-weight: 800;
+}
+
+/* Catatan kecil di bawah tombol "Sudah di Keranjang" (bukan pesan error, jadi tidak merah) */
+.add-to-cart .add-to-cart-note {
+  color: var(--muted);
+  font-size: 13px;
+}
+.add-to-cart .add-to-cart-note a {
+  color: var(--orange);
+  font-weight: 700;
+}
+
+/* Ukuran tombol keranjang & Beli Sekarang tetap sama, apa pun teks/keadaan tombolnya.
+   Pembungkusnya (div/form) dibuat sama lebar, tombol mengisi penuh pembungkusnya. */
+.detail-actions {
+  align-items: flex-start;
+}
+.detail-actions > .add-to-cart,
+.detail-actions > form {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.detail-actions > .add-to-cart .button,
+.detail-actions > form .button {
+  width: 100%;
+}
+
+/* Catatan di bawah tombol keranjang memanjang 1 baris penuh (selebar kedua tombol).
+   .add-to-cart dilebur (display: contents) supaya tombol dan catatannya menjadi
+   bagian dari baris .detail-actions: tombol di baris 1, catatan di baris 2. */
+.detail-actions {
+  flex-wrap: wrap;
+  row-gap: 10px;
+}
+.detail-actions > .add-to-cart {
+  display: contents;
+}
+.detail-actions > .add-to-cart .button {
+  order: 1;
+  flex: 1 1 0;
+  min-width: 0;
+  width: auto;
+}
+.detail-actions > form {
+  order: 2;
+}
+.detail-actions > .add-to-cart p {
+  order: 3;
+  flex: 0 0 100%;
+  margin: 0;
+}
+.detail-actions > .add-to-cart .add-to-cart-note {
+  white-space: nowrap;
+}

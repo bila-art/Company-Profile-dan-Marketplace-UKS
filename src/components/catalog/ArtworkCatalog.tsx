@@ -1,11 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Icon from "@/components/ui/Icon";
 import { CATEGORIES, type Artwork } from "@/lib/types/artwork";
+import Pagination from "@/components/admin/Pagination";
 import { EMPTY_FILTERS, matchesFilters } from "@/lib/utils/artworkFilter";
+import { paginate } from "@/lib/utils/pagination";
 import ArtworkCard from "./ArtworkCard";
 import FilterSheet from "./FilterSheet";
+
+const PER_PAGE = 9; // 3 kolom x 3 baris
 
 type ArtworkCatalogProps = {
   artworks: Artwork[];
@@ -20,6 +24,8 @@ export default function ArtworkCatalog({ artworks, basePath }: ArtworkCatalogPro
   const [filters, setFilters] = useState(EMPTY_FILTERS); // filter yang sedang berlaku
   const [draft, setDraft] = useState(EMPTY_FILTERS); // pilihan di pop-up, belum berlaku
   const [filterOpen, setFilterOpen] = useState(false);
+  const [page, setPage] = useState(1);
+  const gridTop = useRef<HTMLDivElement>(null);
 
   // Gaya bar pencarian berbeda antara halaman pengunjung dan halaman akun
   const inAccount = basePath.startsWith("/akun");
@@ -33,6 +39,15 @@ export default function ArtworkCatalog({ artworks, basePath }: ArtworkCatalogPro
     return matchKeyword && matchCategory && matchesFilters(artwork, filters);
   });
 
+  // Karya yang tampil di halaman aktif saja
+  const paged = paginate(shown, page, PER_PAGE);
+
+  // Pindah halaman: kembali ke bagian atas daftar karya
+  const goToPage = (target: number) => {
+    setPage(target);
+    gridTop.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
   const openFilter = () => {
     setDraft(filters);
     setFilterOpen(true);
@@ -41,6 +56,7 @@ export default function ArtworkCatalog({ artworks, basePath }: ArtworkCatalogPro
   // Filter baru berlaku setelah tombol "Terapkan Filter" diklik
   const applyFilter = () => {
     setFilters(draft);
+    setPage(1);
     setFilterOpen(false);
   };
 
@@ -52,7 +68,10 @@ export default function ArtworkCatalog({ artworks, basePath }: ArtworkCatalogPro
             <Icon name="search" />
             <input
               value={keyword}
-              onChange={(e) => setKeyword(e.target.value)}
+              onChange={(e) => {
+                setKeyword(e.target.value);
+                setPage(1); // hasil berubah, kembali ke halaman 1
+              }}
               placeholder="Cari judul karya atau nama seniman..."
               aria-label="Cari karya"
             />
@@ -67,7 +86,10 @@ export default function ArtworkCatalog({ artworks, basePath }: ArtworkCatalogPro
                 type="button"
                 key={item}
                 className={category === item ? "active" : ""}
-                onClick={() => setCategory(item)}
+                onClick={() => {
+                  setCategory(item);
+                  setPage(1);
+                }}
               >
                 {item}
               </button>
@@ -84,13 +106,17 @@ export default function ArtworkCatalog({ artworks, basePath }: ArtworkCatalogPro
         </div>
       </div>
 
-      <div className={inAccount ? "catalog-layout" : "catalog-layout section-pad"}>
+      <div ref={gridTop} className={inAccount ? "catalog-layout" : "catalog-layout section-pad"} style={{ scrollMarginTop: 190 }}>
         {shown.length > 0 ? (
-          <div className="product-grid">
-            {shown.map((artwork) => (
-              <ArtworkCard key={artwork.id} artwork={artwork} basePath={basePath} />
-            ))}
-          </div>
+          <>
+            <div className="product-grid">
+              {paged.items.map((artwork) => (
+                <ArtworkCard key={artwork.id} artwork={artwork} basePath={basePath} />
+              ))}
+            </div>
+            {/* Nomor halaman di paling bawah daftar karya */}
+            <Pagination page={paged.page} totalPages={paged.totalPages} onPage={goToPage} />
+          </>
         ) : (
           <p className="catalog-empty">
             {artworks.length === 0

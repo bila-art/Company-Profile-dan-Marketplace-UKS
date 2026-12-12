@@ -10,11 +10,12 @@ import ShippingNotice from "./ShippingNotice";
 type ArtworkDetailProps = {
   artwork: Artwork;
   basePath: string;
+  inCart?: boolean; // karya ini sudah ada di keranjang pembeli (hanya dipakai di dalam akun)
 };
 
 // Tampilan detail satu karya (tata letak sesuai Figma).
 // Di layar lebar gambarnya diam, hanya keterangan di kanan yang ikut di-scroll.
-export default function ArtworkDetail({ artwork, basePath }: ArtworkDetailProps) {
+export default function ArtworkDetail({ artwork, basePath, inCart = false }: ArtworkDetailProps) {
   const sold = artwork.status === "SOLD";
   const inAccount = basePath.startsWith("/akun");
   // Pembeli yang sedang di akunnya tetap di dalam akun saat membuka Syarat & Ketentuan
@@ -33,6 +34,11 @@ export default function ArtworkDetail({ artwork, basePath }: ArtworkDetailProps)
 
   return (
     <div className="detail-page">
+      {/* Kembali ke daftar koleksi (pengunjung: /koleksi, pembeli: /akun/koleksi) */}
+      <Link href={basePath} className="button button-ghost detail-back">
+        <Icon name="left" size={18} />
+        Kembali ke Koleksi
+      </Link>
       <div className="breadcrumbs">
         <Link href={basePath}>Koleksi</Link>
         <span>/</span>
@@ -92,7 +98,7 @@ export default function ArtworkDetail({ artwork, basePath }: ArtworkDetailProps)
             ) : (
               <>
                 {/* Keranjang hanya untuk pembeli yang sudah di dalam akun */}
-                {inAccount && <AddToCartButton artworkId={artwork.id} />}
+                {inAccount && <AddToCartButton artworkId={artwork.id} initialInCart={inCart} />}
                 <form action={buyNowAction.bind(null, artwork.id)}>
                   <button type="submit" className="button button-primary">
                     Beli Sekarang

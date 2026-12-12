@@ -1,4 +1,6 @@
 import { notFound } from "next/navigation";
+import { getCurrentUser } from "@/services/AuthService";
+import { getCartArtworkIds } from "@/services/CartService";
 import { getArtworkById } from "@/services/CatalogService";
 import ArtworkDetail from "./ArtworkDetail";
 
@@ -13,5 +15,12 @@ export default async function ArtworkDetailContent({ params, basePath }: Artwork
   const artwork = await getArtworkById(id);
   if (!artwork) notFound(); // karya tidak ada -> halaman 404
 
-  return <ArtworkDetail artwork={artwork} basePath={basePath} />;
+  // Di dalam akun pembeli: cek apakah karya ini sudah ada di keranjangnya
+  let inCart = false;
+  if (basePath.startsWith("/akun")) {
+    const user = await getCurrentUser();
+    if (user) inCart = (await getCartArtworkIds(user.id)).includes(artwork.id);
+  }
+
+  return <ArtworkDetail artwork={artwork} basePath={basePath} inCart={inCart} />;
 }

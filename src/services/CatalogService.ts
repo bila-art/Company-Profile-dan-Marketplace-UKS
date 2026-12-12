@@ -57,14 +57,17 @@ export function toArtwork(row: ArtworkRow): Artwork {
   };
 }
 
-// Semua karya untuk halaman Koleksi (hasil query disimpan beberapa menit)
+// Karya untuk halaman Koleksi (hasil query disimpan beberapa menit).
+// Hanya karya berstatus AVAILABLE yang tampil: karya yang diarsipkan Admin (status SOLD)
+// atau sudah terjual tidak dipajang lagi. Karya yang dihapus otomatis tidak ada di database.
+// Halaman detail (getArtworkById) tidak difilter, supaya pembeli tetap bisa membuka karya yang sudah dibelinya.
 export async function getArtworks(): Promise<Artwork[]> {
   "use cache";
   cacheLife("minutes");
   cacheTag("artworks"); // Admin memanggil updateTag("artworks") supaya katalog langsung berubah
 
   const rows = await fetchArtworks();
-  return rows.map(toArtwork);
+  return rows.map(toArtwork).filter((artwork) => artwork.status === "AVAILABLE");
 }
 
 // Satu karya untuk halaman detail

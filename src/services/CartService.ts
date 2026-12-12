@@ -25,6 +25,12 @@ export async function getCart(userId: string): Promise<CartItem[]> {
   return rows.flatMap((row) => (row.artworks ? [{ id: row.id, artwork: toArtwork(row.artworks) }] : []));
 }
 
+// Id karya yang sedang ada di keranjang pembeli (untuk menandai tombol "Sudah di Keranjang")
+export async function getCartArtworkIds(userId: string): Promise<string[]> {
+  const items = await getCart(userId);
+  return items.map((item) => item.artwork.id);
+}
+
 // Mengembalikan pesan error, atau null bila berhasil
 export async function addToCart(userId: string, artworkId: string): Promise<string | null> {
   // Status dicek langsung ke database, siapa tahu karyanya baru saja terjual

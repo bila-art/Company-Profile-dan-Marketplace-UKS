@@ -5,12 +5,22 @@ import { toInstagramLink } from "@/lib/utils/socialLinks";
 import type { OrgProfile } from "@/lib/types/content";
 import { NAV_LINKS } from "./navLinks";
 
+// Akun media sosial UKS. Instagram diambil dari org_profile (bisa diubah Admin di Pengaturan);
+// bila kosong dipakai alamat di bawah. YouTube dan TikTok tidak punya kolom di database, jadi tetap di sini.
+const INSTAGRAM_FALLBACK = "https://www.instagram.com/ukspnp";
+const YOUTUBE_LINK = "https://www.youtube.com/@UKMSENIPNP";
+const TIKTOK_LINK = "https://www.tiktok.com/@ukspnp";
+
 type FooterProps = {
   profile: OrgProfile; // data kontak diambil dari tabel org_profile
 };
 
 export default function Footer({ profile }: FooterProps) {
-  const instagramLink = toInstagramLink(profile.instagram);
+  const socials = [
+    { name: "Instagram", icon: "instagram", href: toInstagramLink(profile.instagram) ?? INSTAGRAM_FALLBACK },
+    { name: "YouTube", icon: "youtube", href: YOUTUBE_LINK },
+    { name: "TikTok", icon: "tiktok", href: TIKTOK_LINK },
+  ];
 
   return (
     <footer>
@@ -18,13 +28,13 @@ export default function Footer({ profile }: FooterProps) {
         <div className="footer-brand">
           <Logo light transparent />
           <p>{profile.name}. Dengan seni, berpikir akademis, bertindak profesional.</p>
-          {instagramLink && (
-            <div className="socials">
-              <a href={instagramLink} target="_blank" rel="noopener noreferrer" aria-label="Instagram">
-                <Icon name="instagram" size={19} />
+          <div className="socials">
+            {socials.map((social) => (
+              <a key={social.name} href={social.href} target="_blank" rel="noopener noreferrer" aria-label={social.name} title={social.name}>
+                <Icon name={social.icon} size={19} />
               </a>
-            </div>
-          )}
+            ))}
+          </div>
         </div>
 
         <div>
