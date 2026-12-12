@@ -17,6 +17,8 @@ type ArtworkDetailProps = {
 export default function ArtworkDetail({ artwork, basePath }: ArtworkDetailProps) {
   const sold = artwork.status === "SOLD";
   const inAccount = basePath.startsWith("/akun");
+  // Pembeli yang sedang di akunnya tetap di dalam akun saat membuka Syarat & Ketentuan
+  const termsHref = inAccount ? "/akun/syarat-ketentuan" : "/syarat-ketentuan";
   const getDetail = (label: string) => artwork.details.find((item) => item.label === label)?.value;
 
   // Cerita karya ditulis sebagai paragraf, sisanya masuk kotak spesifikasi
@@ -65,7 +67,7 @@ export default function ArtworkDetail({ artwork, basePath }: ArtworkDetailProps)
             </div>
           </div>
 
-          <Link href="/syarat-ketentuan" className="certificate">
+          <Link href={termsHref} className="certificate">
             <Icon name="shield" size={30} />
             <div>
               <strong>Sertifikat keaslian: termasuk</strong>
@@ -80,7 +82,7 @@ export default function ArtworkDetail({ artwork, basePath }: ArtworkDetailProps)
             <small>Packing kayu · Ongkir otomatis saat pembayaran</small>
           </div>
 
-          <ShippingNotice />
+          <ShippingNotice termsHref={termsHref} />
 
           <div className="detail-actions">
             {sold ? (

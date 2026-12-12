@@ -100,7 +100,7 @@ export default function CartView({ items }: { items: CartItem[] }) {
           <span>Total sementara</span>
           <strong>{formatRupiah(subtotal)}</strong>
         </div>
-        <ShippingNotice />
+        <ShippingNotice termsHref="/akun/syarat-ketentuan" />
         {selected.length > 0 ? (
           <ButtonLink href={checkoutPath} icon="arrow">
             Lanjut ke Checkout

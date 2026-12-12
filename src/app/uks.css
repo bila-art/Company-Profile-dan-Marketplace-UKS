@@ -4737,7 +4737,7 @@ footer {
 .terms-content > section > span {
   color: var(--orange);
   font-family: var(--font-caveat), cursive;
-  font-size: 23px;
+  font-size: 40px !important; /* !important karena aturan global span (15px) di atas memakai !important */
   font-weight: 700;
 }
 .terms-content h2 {

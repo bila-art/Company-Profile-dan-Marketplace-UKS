@@ -149,7 +149,7 @@ export default function CheckoutView({ artworks, buyerName, provinces }: Checkou
               <PaymentMethodPicker selected={paymentMethod} total={total} onSelect={setPaymentMethod} />
 
               <p className="checkout-terms">
-                Dengan memesan, kamu menyetujui <Link href="/syarat-ketentuan">Syarat & Ketentuan</Link> UKS
+                Dengan memesan, kamu menyetujui <Link href="/akun/syarat-ketentuan">Syarat & Ketentuan</Link> UKS
               </p>
               {orderError && (
                 <p className="form-warning" role="alert">
@@ -192,7 +192,7 @@ export default function CheckoutView({ artworks, buyerName, provinces }: Checkou
             <span>{shipping ? "Total" : "Total sementara"}</span>
             <strong>{formatRupiah(total)}</strong>
           </div>
-          <ShippingNotice />
+          <ShippingNotice termsHref="/akun/syarat-ketentuan" />
         </div>
       </div>
     </>
