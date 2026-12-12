@@ -11,13 +11,14 @@ export const SIZE_OPTIONS = [
   { value: "besar", label: "Besar — di atas 80 cm" },
 ];
 
-export const TECHNIQUES = [
-  "Cat minyak di atas kanvas",
-  "Akrilik di atas kanvas",
-  "Cat air",
-  "Arang",
-  "Media campuran",
-];
+export const TECHNIQUES = ["Cat minyak", "Akrilik", "Cat air", "Arang", "Media campuran"];
+
+// Nama teknik lama yang panjang (contoh: "Akrilik di atas kanvas") disamakan dengan nama pendek di atas.
+// Teknik di luar daftar dibiarkan apa adanya.
+export function normalizeTechnique(value: string): string {
+  const text = value.toLowerCase();
+  return TECHNIQUES.find((item) => text.includes(item.toLowerCase())) ?? value;
+}
 
 export type Filters = { maxPrice: number; sizes: string[]; techniques: string[] };
 

@@ -364,3 +364,571 @@
   color: var(--navy);
 }
 
+
+/* ===== Panel Admin / CMS (Pertemuan 5) ===== */
+/* Menu sidebar memakai <Link> (tag a), sedangkan CSS Figma menargetkan <button> */
+.ac-sidebar nav a {
+  min-height: 44px;
+  padding: 0 13px;
+  border-radius: 11px;
+  color: #687086;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  font-size: 14px;
+  font-weight: 500;
+}
+.ac-sidebar nav a:hover {
+  background: #f1f5f8;
+}
+.ac-sidebar nav a.active {
+  background: #eaf8ff;
+  color: #168fc9;
+  font-weight: 800;
+}
+.ac-sidebar-logo {
+  display: block;
+}
+.ac-row-actions a {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: var(--pale);
+  color: var(--blue-dark);
+  display: grid;
+  place-items: center;
+}
+.ac-row-actions button {
+  cursor: pointer;
+}
+a.ac-page-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 14px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 700;
+}
+a.ac-button {
+  text-decoration: none;
+}
+/* CSS Figma menyisakan 30px untuk status bar HP tiruan, di web asli tidak perlu */
+@media (max-width: 900px) {
+  .cms-app .ac-sidebar {
+    top: 0;
+    height: 100vh;
+  }
+  .cms-app .ac-topbar {
+    top: 0;
+  }
+  .cms-app .ac-drawer-backdrop {
+    inset: 0;
+  }
+}
+.cms-status-list {
+  margin-top: 16px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 12px;
+}
+.cms-status-list > div {
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+.cms-status-list strong {
+  color: var(--navy);
+  font-size: 26px;
+}
+.cms-app .ac-toolbar .ac-search input {
+  width: 100%;
+  font-size: 14px;
+}
+.cms-app .ac-art-cell > div {
+  min-width: 140px;
+}
+
+/* Form karya */
+.cms-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 14px;
+}
+.cms-form-grid .cms-wide {
+  grid-column: 1 / -1;
+}
+.cms-form-grid textarea {
+  resize: vertical;
+  font-family: inherit;
+}
+@media (max-width: 1100px) {
+  .cms-app .ac-editor {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 600px) {
+  .cms-form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.cms-app .ac-dropzone {
+  cursor: pointer;
+}
+.cms-images {
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.cms-images li {
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+}
+.cms-images li.primary {
+  border-color: var(--blue-dark);
+  background: var(--pale);
+}
+.cms-images img {
+  width: 64px;
+  height: 76px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+.cms-images li > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.cms-images strong {
+  color: var(--navy);
+  font-size: 14px;
+}
+.cms-images small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.cms-image-actions {
+  margin-top: 6px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.cms-image-actions button {
+  min-height: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: white;
+  color: var(--navy);
+  display: inline-flex;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.cms-image-actions button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.cms-image-actions button.danger {
+  color: #c74449;
+}
+.cms-hint {
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* ----- Penyesuaian dashboard agar sama dengan desain Figma ----- */
+/* Header hanya berisi profil di kanan; judul halaman cuma muncul di HP */
+.cms-app .ac-topbar {
+  justify-content: flex-end;
+  height: 64px;
+}
+.cms-app .ac-title {
+  display: none;
+}
+.cms-mobile-title {
+  color: var(--navy);
+  font-size: 18px;
+}
+@media (max-width: 900px) {
+  .cms-app .ac-topbar {
+    justify-content: space-between;
+  }
+  .cms-app .ac-title {
+    display: flex;
+  }
+}
+.cms-app .ac-content {
+  padding: 40px 58px 70px;
+}
+@media (max-width: 900px) {
+  .cms-app .ac-content {
+    padding: 28px 18px 60px;
+  }
+}
+.cms-app .ac-sidebar-head {
+  height: 88px;
+}
+.cms-app .ac-sidebar nav {
+  margin-top: 4px;
+}
+.cms-app .ac-page-head {
+  display: block;
+  margin-bottom: 28px;
+}
+.cms-app .ac-page-head p {
+  margin-top: 14px;
+}
+/* Kartu statistik: 4 kolom di desktop */
+.cms-app .ac-stats {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+@media (max-width: 1100px) {
+  .cms-app .ac-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .cms-app .ac-dashboard-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 560px) {
+  .cms-app .ac-stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.cms-app .ac-stat > small {
+  color: var(--muted);
+  line-height: 1.5;
+}
+.cms-app .ac-stat > small + small {
+  margin-top: 4px;
+}
+.cms-app .ac-dashboard-grid > * {
+  min-width: 0;
+}
+.cms-app .ac-dashboard-lower {
+  display: block;
+}
+/* Grafik: label tanggal di bawah, titik terakhir berwarna oranye */
+.cms-app .ac-chart-area {
+  height: 270px;
+}
+.cms-chart-days {
+  position: absolute;
+  left: 38px;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  justify-content: space-between;
+  color: #9ca3af;
+  font-size: 13px;
+}
+.cms-chart-dot {
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  margin: -5px 0 0 -6px;
+  border: 2px solid white;
+  border-radius: 50%;
+  background: var(--orange);
+}
+.cms-app .ac-segment button {
+  cursor: pointer;
+  font-size: 14px;
+}
+.cms-chip {
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--pale);
+  color: var(--blue-dark);
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.cms-link {
+  color: var(--blue-dark);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 14px;
+  font-weight: 700;
+}
+.cms-empty {
+  padding: 26px 0;
+  color: var(--muted);
+  text-align: center;
+}
+/* Daftar "Pesanan Perlu Diproses" memakai <Link>, CSS Figma menargetkan <button> */
+.ac-action-panel > a {
+  width: 100%;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 20px;
+  align-items: center;
+  gap: 8px;
+  color: var(--navy);
+}
+.ac-action-panel > a span {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.ac-action-panel > a small {
+  color: var(--navy);
+  font-size: 11px;
+  font-weight: 700;
+}
+.ac-action-panel > a strong {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 400;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ac-action-panel > a b {
+  font-size: 14px;
+  font-weight: 700;
+}
+.ac-action-panel > a:hover {
+  background: #f8fbfd;
+}
+.cms-app .ac-action-panel .ac-panel-head {
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+.cms-app .ac-action-panel .ac-panel-head h3 {
+  white-space: nowrap;
+}
+.cms-chip {
+  font-size: 11px;
+}
+
+/* ----- Halaman Kelola Karya (kartu) ----- */
+.cms-app .ac-page-head.cms-head-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+}
+@media (max-width: 600px) {
+  .cms-app .ac-page-head.cms-head-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+.cms-app .ac-list-panel .ac-toolbar {
+  margin-bottom: 18px;
+}
+.cms-filters .custom-select {
+  width: 170px;
+}
+.cms-filters .custom-select-trigger span:first-child,
+.cms-select .custom-select-option > span {
+  white-space: nowrap;
+}
+.cms-app .ac-artwork-edit {
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.cms-app .ac-artwork-delete {
+  cursor: pointer;
+}
+@media (max-width: 900px) {
+  .cms-filters .custom-select {
+    width: 100%;
+  }
+  .cms-app .ac-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+@media (max-width: 1250px) and (min-width: 901px) {
+  .cms-app .ac-art-catalog {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+/* Menu dropdown selebar isi terpanjang (contoh: "Media campuran"), minimal selebar tombolnya */
+.cms-select .custom-select-menu {
+  width: max-content;
+  min-width: 100%;
+  max-width: 340px;
+}
+/* Layar sedang: kolom cari dan dropdown boleh turun ke baris berikutnya */
+.cms-app .ac-list-panel .ac-toolbar {
+  flex-wrap: wrap;
+}
+.cms-app .ac-list-panel .ac-search {
+  flex: 1 1 240px;
+}
+.cms-filters {
+  flex-wrap: wrap;
+}
+
+/* Tarik-lepas urutan foto karya */
+.cms-images li {
+  cursor: grab;
+  position: relative;
+  transition: opacity 0.15s;
+}
+.cms-images li:active {
+  cursor: grabbing;
+}
+.cms-images li.dragging {
+  opacity: 0.4;
+}
+.cms-images li.drop-before::before,
+.cms-images li.drop-after::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--orange);
+}
+.cms-images li.drop-before::before {
+  top: -7px;
+}
+.cms-images li.drop-after::after {
+  bottom: -7px;
+}
+.cms-images img {
+  pointer-events: none;
+}
+
+/* ----- Form karya sesuai desain Figma ----- */
+/* Kartu informasi di atas, kartu foto di bawahnya, selebar halaman */
+.cms-app .ac-editor.cms-editor {
+  grid-template-columns: minmax(0, 1fr);
+}
+.cms-app .ac-form-side {
+  min-width: 0;
+}
+.cms-app .ac-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+.cms-app .ac-form-actions .ac-button {
+  min-width: 170px;
+}
+.cms-app .ac-field > small {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.cms-app .ac-field > small.error {
+  color: #c0272d;
+  font-weight: 700;
+}
+.cms-app .ac-field.has-error textarea {
+  border-color: #d95656;
+}
+.cms-legacy {
+  color: var(--muted);
+  font-size: 14px;
+}
+.cms-app .custom-date-popover {
+  font-weight: 500;
+}
+.cms-app .cms-form-grid .custom-date-picker {
+  position: relative;
+}
+@media (max-width: 600px) {
+  .cms-app .custom-date-popover {
+    width: min(320px, calc(100vw - 72px));
+  }
+  .cms-app .ac-form-actions {
+    flex-direction: column-reverse;
+  }
+}
+
+/* Teks tanggal sejajar tengah dengan ikon kalender */
+.cms-app .ac-field .custom-date-trigger-main span {
+  height: auto;
+  min-height: 0;
+  margin: 0;
+  line-height: 1.2;
+}
+
+/* Sub-tab Karya Aktif | Arsip Karya */
+.cms-subtabs {
+  margin-bottom: 18px;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.cms-subtabs a {
+  padding: 10px 18px;
+  border: 1px solid #dce5ec;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 700;
+}
+.cms-subtabs a span {
+  min-width: 24px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: #eef2f6;
+  font-size: 13px;
+  text-align: center;
+}
+.cms-subtabs a.active {
+  border-color: var(--navy);
+  background: var(--navy);
+  color: #fff;
+}
+.cms-subtabs a.active span {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+/* Tombol arsipkan di kartu karya */
+.cms-app .ac-artwork-actions {
+  grid-template-columns: 1fr auto 40px;
+}
+.ac-artwork-archive {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid #f0d9b5;
+  border-radius: 10px;
+  background: #fff8ec;
+  color: #a35a00;
+  font-size: 14px;
+  font-weight: 800;
+}
+.ac-artwork-archive:hover:not(:disabled) {
+  background: #ffefd2;
+}
+.ac-artwork-archive:disabled {
+  opacity: 0.6;
+}
+.cms-archive-error {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: #c0272d;
+  font-size: 14px;
+  font-weight: 600;
+}

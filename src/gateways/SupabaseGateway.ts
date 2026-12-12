@@ -3,6 +3,7 @@ import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabasePublicClient } from "@/lib/supabase/public";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { ArtworkRow } from "@/lib/types/artwork";
+import { ARTWORK_BUCKET } from "@/lib/utils/artworkImages";
 import type { UserProfile } from "@/lib/types/auth";
 import type { CartItemRow } from "@/lib/types/cart";
 import type { Activity, OrgProfile } from "@/lib/types/content";
@@ -385,4 +386,195 @@ export async function fetchHeldArtworkIds(artworkIds: string[], since: string): 
 
   if (error) console.error("Gagal mengecek karya yang ditahan:", error.message);
   return (data ?? []).map((row) => row.artwork_id);
+}
+
+// ---------------------------------------------------------
+// Panel Admin: kelola karya (Pertemuan 5).
+// Semua memakai client ADMIN (kunci rahasia). Pemeriksaan role ADMIN
+// dilakukan di AdminArtworkService SEBELUM fungsi-fungsi ini dipanggil.
+// ---------------------------------------------------------
+
+export type ArtworkWrite = {
+  title: string;
+  description: string;
+  category: string;
+  price: number;
+  weight_gram: number;
+  status: "AVAILABLE" | "SOLD";
+};
+
+export type ArtworkImageRow = { id: string; image_url: string; is_primary: boolean; sort_order: number };
+
+// Semua karya untuk tabel Admin (yang terbaru dulu)
+export async function fetchAdminArtworks(): Promise<ArtworkRow[]> {
+  const supabase = createSupabaseAdminClient();
+  const { data, error } = await supabase
+    .from("artworks")
+    .select(ARTWORK_COLUMNS)
+    .order("created_at", { ascending: false });
+
+  if (error) console.error("Gagal mengambil artworks (admin):", error.message);
+  return (data ?? []) as ArtworkRow[];
+}
+
+// Foto sebuah karya lengkap dengan id-nya (dibutuhkan form ubah)
+export async function fetchArtworkImageRows(artworkId: string): Promise<ArtworkImageRow[]> {
+  const supabase = createSupabaseAdminClient();
+  const { data, error } = await supabase
+    .from("artwork_images")
+    .select("id, image_url, is_primary, sort_order")
+    .eq("artwork_id", artworkId)
+    .order("sort_order");
+
+  if (error) console.error("Gagal mengambil artwork_images:", error.message);
+  return (data ?? []) as ArtworkImageRow[];
+}
+
+// Dari daftar karya, mana yang sudah tercatat di order_items (riwayat pesanan)
+export async function fetchOrderedArtworkIds(artworkIds: string[]): Promise<string[]> {
+  if (artworkIds.length === 0) return [];
+  const supabase = createSupabaseAdminClient();
+  const { data, error } = await supabase.from("order_items").select("artwork_id").in("artwork_id", artworkIds);
+
+  if (error) console.error("Gagal mengecek order_items:", error.message);
+  return [...new Set((data ?? []).map((row) => row.artwork_id as string))];
+}
+
+// Dari daftar karya, mana yang ada di pesanan yang SUDAH DIBAYAR (bukan menunggu / batal)
+export async function fetchPaidArtworkIds(artworkIds: string[]): Promise<string[]> {
+  if (artworkIds.length === 0) return [];
+  const supabase = createSupabaseAdminClient();
+  const { data, error } = await supabase
+    .from("order_items")
+    .select("artwork_id, orders!inner(status)")
+    .in("artwork_id", artworkIds)
+    .in("orders.status", ["PAID", "PROCESSING", "SHIPPED", "COMPLETED"]);
+
+  if (error) console.error("Gagal mengecek pesanan lunas:", error.message);
+  return [...new Set((data ?? []).map((row) => row.artwork_id as string))];
+}
+
+export async function insertArtwork(id: string, fields: ArtworkWrite): Promise<boolean> {
+  const supabase = createSupabaseAdminClient();
+  const now = new Date().toISOString();
+  const { error } = await supabase.from("artworks").insert({ id, ...fields, created_at: now, updated_at: now });
+
+  if (error) console.error("Gagal menyimpan artworks:", error.message);
+  return !error;
+}
+
+export async function updateArtwork(id: string, fields: Partial<ArtworkWrite>): Promise<boolean> {
+  const supabase = createSupabaseAdminClient();
+  const { error } = await supabase
+    .from("artworks")
+    .update({ ...fields, updated_at: new Date().toISOString() })
+    .eq("id", id);
+
+  if (error) console.error("Gagal memperbarui artworks:", error.message);
+  return !error;
+}
+
+// Hapus permanen: isi keranjang & foto dihapus dulu, baru karyanya
+export async function deleteArtworkRows(id: string): Promise<boolean> {
+  const supabase = createSupabaseAdminClient();
+  await supabase.from("cart_items").delete().eq("artwork_id", id);
+  await supabase.from("artwork_images").delete().eq("artwork_id", id);
+  const { error } = await supabase.from("artworks").delete().eq("id", id);
+
+  if (error) console.error("Gagal menghapus artworks:", error.message);
+  return !error;
+}
+
+export async function insertArtworkImages(
+  rows: { artwork_id: string; image_url: string; is_primary: boolean; sort_order: number }[]
+): Promise<boolean> {
+  if (rows.length === 0) return true;
+  const supabase = createSupabaseAdminClient();
+  const { error } = await supabase.from("artwork_images").insert(rows.map((row) => ({ id: crypto.randomUUID(), ...row })));
+
+  if (error) console.error("Gagal menyimpan artwork_images:", error.message);
+  return !error;
+}
+
+export async function updateArtworkImage(id: string, fields: { is_primary: boolean; sort_order: number }): Promise<void> {
+  const supabase = createSupabaseAdminClient();
+  const { error } = await supabase.from("artwork_images").update(fields).eq("id", id);
+
+  if (error) console.error("Gagal memperbarui artwork_images:", error.message);
+}
+
+export async function deleteArtworkImageRows(ids: string[]): Promise<void> {
+  if (ids.length === 0) return;
+  const supabase = createSupabaseAdminClient();
+  const { error } = await supabase.from("artwork_images").delete().in("id", ids);
+
+  if (error) console.error("Gagal menghapus artwork_images:", error.message);
+}
+
+// ---------- Storage (bucket artwork-images) ----------
+
+// Buat tiket unggah: browser Admin mengirim file LANGSUNG ke Storage dengan token ini,
+// jadi file besar tidak lewat server (Vercel membatasi ukuran request ke server).
+export async function createUploadTicket(path: string): Promise<{ path: string; token: string } | null> {
+  const supabase = createSupabaseAdminClient();
+  const { data, error } = await supabase.storage.from(ARTWORK_BUCKET).createSignedUploadUrl(path);
+
+  if (error || !data) {
+    console.error("Gagal membuat tiket unggah:", error?.message);
+    return null;
+  }
+  return { path: data.path, token: data.token };
+}
+
+// Alamat publik sebuah file di Storage
+export function getPublicImageUrl(path: string): string {
+  const supabase = createSupabaseAdminClient();
+  return supabase.storage.from(ARTWORK_BUCKET).getPublicUrl(path).data.publicUrl;
+}
+
+// Hapus file di Storage. Alamat yang bukan milik bucket ini (contoh: /assets/...) dilewati
+export async function removeStorageFiles(imageUrls: string[]): Promise<void> {
+  const marker = `/object/public/${ARTWORK_BUCKET}/`;
+  const paths = imageUrls
+    .filter((url) => url.includes(marker))
+    .map((url) => decodeURIComponent(url.split(marker)[1]));
+  if (paths.length === 0) return;
+
+  const supabase = createSupabaseAdminClient();
+  const { error } = await supabase.storage.from(ARTWORK_BUCKET).remove(paths);
+  if (error) console.error("Gagal menghapus file Storage:", error.message);
+}
+
+// ---------- Dashboard ----------
+
+// Jumlah karya per status
+export async function fetchArtworkStatuses(): Promise<string[]> {
+  const supabase = createSupabaseAdminClient();
+  const { data, error } = await supabase.from("artworks").select("status");
+
+  if (error) console.error("Gagal menghitung artworks:", error.message);
+  return (data ?? []).map((row) => row.status as string);
+}
+
+// Semua pesanan untuk dashboard (yang terbaru dulu). Angkanya dihitung di service.
+export type AdminOrderRow = {
+  order_code: string;
+  status: string;
+  recipient_name: string;
+  total_amount: number;
+  created_at: string;
+  order_items: { id: string }[];
+  payments: { paid_at: string | null }[];
+};
+
+export async function fetchAdminOrders(): Promise<AdminOrderRow[]> {
+  const supabase = createSupabaseAdminClient();
+  const { data, error } = await supabase
+    .from("orders")
+    .select("order_code, status, recipient_name, total_amount, created_at, order_items(id), payments(paid_at)")
+    .order("created_at", { ascending: false })
+    .limit(1000);
+
+  if (error) console.error("Gagal mengambil orders (admin):", error.message);
+  return ((data ?? []) as unknown as AdminOrderRow[]).map((row) => ({ ...row, total_amount: Number(row.total_amount) }));
 }

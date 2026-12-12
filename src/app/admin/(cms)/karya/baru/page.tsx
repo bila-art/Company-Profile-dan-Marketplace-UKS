@@ -1,0 +1,29 @@
+import type { Metadata } from "next";
+import { Suspense } from "react";
+import ArtworkForm from "@/components/admin/ArtworkForm";
+import { requireAdminPage } from "@/services/AuthService";
+
+export const metadata: Metadata = { title: "Tambah Karya" };
+
+async function NewArtwork() {
+  await requireAdminPage();
+  return <ArtworkForm />;
+}
+
+export default function NewArtworkPage() {
+  return (
+    <>
+      <div className="ac-page-head">
+        <div>
+          <h2>
+            Tambah <em>Karya</em>
+          </h2>
+          <p>Tambahkan detail karya dan informasi kemasan dengan lengkap.</p>
+        </div>
+      </div>
+      <Suspense fallback={<p>Memuat form...</p>}>
+        <NewArtwork />
+      </Suspense>
+    </>
+  );
+}

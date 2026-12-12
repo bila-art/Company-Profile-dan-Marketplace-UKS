@@ -1,4 +1,4 @@
-import { cacheLife } from "next/cache";
+import { cacheLife, cacheTag } from "next/cache";
 import { fetchArtworkById, fetchArtworks } from "@/gateways/SupabaseGateway";
 import type { Artwork, ArtworkDetailItem, ArtworkRow } from "@/lib/types/artwork";
 
@@ -9,11 +9,11 @@ import type { Artwork, ArtworkDetailItem, ArtworkRow } from "@/lib/types/artwork
 // Label yang dipakai di dalam kolom description, satu label per baris. Contoh:
 //   Pembuat: Andi
 //   Tahun: 2026
-const DETAIL_LABELS = ["Pembuat", "Tema", "Tahun", "Teknik", "Ukuran", "Makna"];
+export const DETAIL_LABELS = ["Pembuat", "Tema", "Tahun", "Teknik", "Ukuran", "Makna", "Deskripsi"];
 const DEFAULT_IMAGE = "/assets/uks-logo.jpg"; // dipakai bila karya belum punya gambar
 
 // Pecah teks description menjadi daftar { label, value }
-function parseDescription(description: string): ArtworkDetailItem[] {
+export function parseDescription(description: string): ArtworkDetailItem[] {
   const details: ArtworkDetailItem[] = [];
 
   for (const line of description.split("\n")) {
@@ -61,6 +61,7 @@ export function toArtwork(row: ArtworkRow): Artwork {
 export async function getArtworks(): Promise<Artwork[]> {
   "use cache";
   cacheLife("minutes");
+  cacheTag("artworks"); // Admin memanggil updateTag("artworks") supaya katalog langsung berubah
 
   const rows = await fetchArtworks();
   return rows.map(toArtwork);
@@ -70,6 +71,7 @@ export async function getArtworks(): Promise<Artwork[]> {
 export async function getArtworkById(id: string): Promise<Artwork | null> {
   "use cache";
   cacheLife("minutes");
+  cacheTag("artworks");
 
   const row = await fetchArtworkById(id);
   return row ? toArtwork(row) : null;

@@ -1,4 +1,5 @@
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import {
   exchangeCodeForSession,
   fetchSessionUser,
@@ -42,6 +43,20 @@ export async function getCurrentUser(): Promise<UserProfile | null> {
     avatar_url: null,
     role: "BUYER",
   };
+}
+
+// Pengguna yang sedang login HANYA bila role-nya ADMIN, selain itu null.
+// Dipakai di setiap Server Action Admin.
+export async function getAdminUser(): Promise<UserProfile | null> {
+  const user = await getCurrentUser();
+  return user?.role === "ADMIN" ? user : null;
+}
+
+// Penjagaan halaman Admin: bukan Admin -> dikembalikan ke halaman login Admin
+export async function requireAdminPage(): Promise<UserProfile> {
+  const admin = await getAdminUser();
+  if (!admin) redirect("/admin/login");
+  return admin;
 }
 
 // Login Admin. Mengembalikan pesan error, atau null bila berhasil
