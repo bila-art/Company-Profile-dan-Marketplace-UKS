@@ -28,9 +28,21 @@ export default function ActivityModal({ activity, onClose }: ActivityModalProps)
               <Icon name="calendar" size={18} />
               <span>
                 <small>TANGGAL</small>
-                <strong>{activity.dateLabel}</strong>
+                <strong>
+                  {activity.dateLabel}
+                  {activity.endDateLabel && ` - ${activity.endDateLabel}`}
+                </strong>
               </span>
             </p>
+            {activity.location && (
+              <p>
+                <Icon name="pin" size={18} />
+                <span>
+                  <small>LOKASI</small>
+                  <strong>{activity.location}</strong>
+                </span>
+              </p>
+            )}
           </div>
           {activity.description && (
             <p className="event-modal-description">{activity.description}</p>

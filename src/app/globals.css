@@ -1294,3 +1294,250 @@ a.ac-button {
     position: static;
   }
 }
+
+/* ===== Admin: Kelola Event, Kelola Konten, Pengaturan ===== */
+.cms-single-form {
+  max-width: 760px;
+}
+.cms-single-form .ac-form-actions {
+  margin-top: 18px;
+}
+.cms-success {
+  margin-top: 16px;
+  padding: 12px 14px;
+  border-radius: 11px;
+  background: #e8f6ee;
+  color: #1d6b43;
+  font-size: 11px;
+}
+.cms-settings {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.7fr);
+  gap: 18px;
+  align-items: start;
+}
+.cms-settings .cms-single-form {
+  max-width: none;
+}
+.cms-account dl {
+  display: grid;
+  gap: 14px;
+  margin: 0 0 14px;
+}
+.cms-account dt {
+  font-size: 10px;
+  color: #7b8794;
+}
+.cms-account dd {
+  margin: 2px 0 0;
+  font-weight: 700;
+  word-break: break-all;
+}
+.cms-event-bar {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+.cms-event-bar .ac-search {
+  flex: 1;
+  max-width: 420px;
+}
+.cms-event-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.cms-event-item {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr) auto;
+  gap: 16px;
+  align-items: center;
+  padding: 12px;
+  border: 1px solid #e5ebf1;
+  border-radius: 14px;
+  background: #fff;
+}
+.cms-event-item > img {
+  width: 120px;
+  height: 90px;
+  object-fit: cover;
+  border-radius: 10px;
+}
+.cms-event-info h3 {
+  margin: 4px 0;
+  font-size: 15px;
+}
+.cms-event-info small {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  color: #6b7785;
+}
+.cms-event-info p {
+  margin: 6px 0 0;
+  color: #5b6672;
+  font-size: 11px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.cms-event-status {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 9px;
+  font-weight: 700;
+  background: #e8f6ee;
+  color: #1d6b43;
+}
+.cms-event-status.past {
+  background: #eef1f4;
+  color: #5b6672;
+}
+.cms-event-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.cms-poster {
+  position: relative;
+}
+.cms-poster img {
+  width: 100%;
+  max-height: 260px;
+  object-fit: cover;
+  border-radius: 12px;
+  display: block;
+}
+.cms-poster .cms-image-actions {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: flex;
+  gap: 6px;
+}
+@media (max-width: 900px) {
+  .cms-settings {
+    grid-template-columns: 1fr;
+  }
+  .cms-event-item {
+    grid-template-columns: 90px minmax(0, 1fr);
+  }
+  .cms-event-item > img {
+    width: 90px;
+    height: 70px;
+  }
+  .cms-event-actions {
+    grid-column: 1 / -1;
+    justify-content: flex-end;
+  }
+  .cms-event-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .cms-event-bar .ac-search {
+    max-width: none;
+  }
+}
+
+/* Tombol di daftar Kelola Event dibuat lebih besar (!important karena uks.css banyak menimpa ukuran) */
+.cms-app .cms-event-actions .ac-artwork-edit,
+.cms-app .cms-event-actions .ac-artwork-delete {
+  height: 56px !important;
+  min-height: 56px !important;
+  border-radius: 14px !important;
+  border: 0;
+}
+.cms-app .cms-event-actions .ac-artwork-edit {
+  min-width: 128px;
+  padding: 0 26px !important;
+  gap: 10px !important;
+  font-size: 16px !important;
+  border: 1px solid #b9dff2;
+}
+.cms-app .cms-event-actions .ac-artwork-delete {
+  width: 56px !important;
+}
+.cms-app .cms-event-actions .icon {
+  width: 22px !important;
+  height: 22px !important;
+}
+/* Pop-up hapus: kartu lebih lebar, tombol lebih panjang dan tinggi */
+.cms-event-modal .ac-modal {
+  width: min(540px, calc(100% - 36px)) !important;
+}
+.cms-event-modal .ac-modal > div:last-child {
+  gap: 14px !important;
+}
+.cms-event-modal .ac-modal > div:last-child .ac-button {
+  min-height: 56px !important;
+  font-size: 16px !important;
+}
+
+/* Tab kategori kegiatan (versi <button> dari .cms-subtabs) */
+.cms-subtabs button {
+  padding: 10px 18px;
+  border: 1px solid #dce5ec;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.cms-subtabs button span {
+  min-width: 24px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: #eef2f6;
+  font-size: 13px;
+  text-align: center;
+}
+.cms-subtabs button.active {
+  border-color: var(--navy);
+  background: var(--navy);
+  color: #fff;
+}
+.cms-subtabs button.active span {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.cms-clear-date {
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #c74449;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Form kegiatan: poster di sebelah kanan form (di HP kembali menumpuk ke bawah) */
+.cms-app .ac-editor.cms-editor.cms-activity-editor {
+  grid-template-columns: minmax(0, 1.5fr) minmax(280px, 0.8fr);
+  align-items: start;
+}
+@media (max-width: 1100px) {
+  .cms-app .ac-editor.cms-editor.cms-activity-editor {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Profil admin di header berupa tautan ke Pengaturan */
+a.ac-profile-trigger {
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+a.ac-profile-trigger:hover {
+  background: #eef6fb;
+}

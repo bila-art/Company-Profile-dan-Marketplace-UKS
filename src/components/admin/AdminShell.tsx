@@ -12,6 +12,9 @@ const MENU = [
   { href: "/admin/karya", label: "Karya", icon: "brush", title: "Kelola Karya" },
   { href: "/admin/pesanan", label: "Pesanan", icon: "cart", title: "Pesanan" },
   { href: "/admin/rekap", label: "Rekap", icon: "chart", title: "Rekap Dana Usaha" },
+  { href: "/admin/event", label: "Event", icon: "calendar", title: "Kelola Event" },
+  { href: "/admin/konten", label: "Konten", icon: "edit", title: "Kelola Konten" },
+  { href: "/admin/pengaturan", label: "Pengaturan", icon: "settings", title: "Pengaturan" },
 ];
 
 type AdminShellProps = {
@@ -74,13 +77,14 @@ export default function AdminShell({ children }: AdminShellProps) {
             <h1 className="cms-mobile-title">{current?.title ?? "Admin"}</h1>
           </div>
           <div className="ac-top-actions">
-            <div className="ac-profile-trigger">
+            {/* Klik profil -> buka menu Pengaturan */}
+            <Link href="/admin/pengaturan" className="ac-profile-trigger" aria-label="Buka Pengaturan">
               <span aria-hidden="true">AU</span>
               <div>
                 <strong>Admin Utama UKS</strong>
                 <small>Admin</small>
               </div>
-            </div>
+            </Link>
           </div>
         </header>
         <main className="ac-content">{children}</main>

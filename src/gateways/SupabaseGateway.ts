@@ -545,6 +545,90 @@ export async function removeStorageFiles(imageUrls: string[]): Promise<void> {
   if (error) console.error("Gagal menghapus file Storage:", error.message);
 }
 
+// ---------------------------------------------------------
+// Konten Company Profile untuk panel Admin (tabel org_profile & activities).
+// Memakai client dengan kunci rahasia, jadi HANYA boleh dipanggil dari service
+// setelah role ADMIN diperiksa. Pembeli / pengunjung tidak punya izin tulis (RLS).
+// ---------------------------------------------------------
+
+export type OrgProfileWrite = Partial<Omit<OrgProfile, "id">>;
+export type ActivityWrite = {
+  title: string;
+  description: string | null;
+  image_url: string | null;
+  activity_date: string;
+};
+
+// Baca profil organisasi langsung dari database (tanpa cache) untuk form Admin
+export async function fetchOrgProfileForAdmin(): Promise<OrgProfile | null> {
+  const supabase = createSupabaseAdminClient();
+  const { data, error } = await supabase.from("org_profile").select("*").limit(1).maybeSingle();
+
+  if (error) console.error("Gagal mengambil org_profile (admin):", error.message);
+  return data;
+}
+
+// Ubah baris tunggal org_profile. Bila barisnya belum ada, dibuat baru.
+export async function saveOrgProfileFields(fields: OrgProfileWrite): Promise<boolean> {
+  const supabase = createSupabaseAdminClient();
+  const existing = await fetchOrgProfileForAdmin();
+
+  const { error } = existing
+    ? await supabase.from("org_profile").update(fields).eq("id", existing.id)
+    : await supabase.from("org_profile").insert({ id: crypto.randomUUID(), ...fields });
+
+  if (error) console.error("Gagal menyimpan org_profile:", error.message);
+  return !error;
+}
+
+// Semua kegiatan untuk tabel Admin (tanggal terbaru dulu), tanpa cache
+export async function fetchAdminActivities(): Promise<Activity[]> {
+  const supabase = createSupabaseAdminClient();
+  const { data, error } = await supabase
+    .from("activities")
+    .select("id, title, description, image_url, activity_date")
+    .order("activity_date", { ascending: false });
+
+  if (error) console.error("Gagal mengambil activities (admin):", error.message);
+  return (data ?? []) as Activity[];
+}
+
+export async function fetchActivityById(id: string): Promise<Activity | null> {
+  const supabase = createSupabaseAdminClient();
+  const { data, error } = await supabase
+    .from("activities")
+    .select("id, title, description, image_url, activity_date")
+    .eq("id", id)
+    .maybeSingle();
+
+  if (error) console.error("Gagal mengambil activities berdasarkan id:", error.message);
+  return (data as Activity | null) ?? null;
+}
+
+export async function insertActivity(id: string, fields: ActivityWrite): Promise<boolean> {
+  const supabase = createSupabaseAdminClient();
+  const { error } = await supabase.from("activities").insert({ id, ...fields });
+
+  if (error) console.error("Gagal menyimpan activities:", error.message);
+  return !error;
+}
+
+export async function updateActivity(id: string, fields: ActivityWrite): Promise<boolean> {
+  const supabase = createSupabaseAdminClient();
+  const { error } = await supabase.from("activities").update(fields).eq("id", id);
+
+  if (error) console.error("Gagal memperbarui activities:", error.message);
+  return !error;
+}
+
+export async function deleteActivityRow(id: string): Promise<boolean> {
+  const supabase = createSupabaseAdminClient();
+  const { error } = await supabase.from("activities").delete().eq("id", id);
+
+  if (error) console.error("Gagal menghapus activities:", error.message);
+  return !error;
+}
+
 // ---------- Dashboard ----------
 
 // Jumlah karya per status

@@ -30,7 +30,14 @@ export default function ActivityCard({ activity, onOpen }: ActivityCardProps) {
         <p className="event-meta">
           <Icon name="calendar" size={16} />
           {activity.dateLabel}
+          {activity.endDateLabel && ` - ${activity.endDateLabel}`}
         </p>
+        {activity.location && (
+          <p className="event-meta">
+            <Icon name="pin" size={16} />
+            {activity.location}
+          </p>
+        )}
         {activity.description && <p className="event-description">{activity.description}</p>}
         <button className="event-link" onClick={() => onOpen(activity)}>
           Info Lengkap <span>→</span>
