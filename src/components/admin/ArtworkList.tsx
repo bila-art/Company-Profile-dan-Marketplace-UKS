@@ -7,7 +7,9 @@ import { CATEGORIES } from "@/lib/types/artwork";
 import type { AdminArtwork } from "@/lib/types/artwork";
 import { TECHNIQUES, normalizeTechnique } from "@/lib/utils/artworkFilter";
 import { formatRupiah } from "@/lib/utils/formatRupiah";
+import { paginate } from "@/lib/utils/pagination";
 import AdminSelect from "./AdminSelect";
+import Pagination from "./Pagination";
 import ArchiveArtworkButton from "./ArchiveArtworkButton";
 import DeleteArtworkButton from "./DeleteArtworkButton";
 
@@ -24,10 +26,11 @@ function formatKg(gram: number): string {
 // Daftar karya berbentuk kartu. Pencarian dan filter berjalan langsung di browser
 // (jumlah karya UKS sedikit), jadi tidak perlu memuat ulang halaman.
 // archived = true: daftar Arsip Karya (status SOLD); false: Karya Aktif (status AVAILABLE).
-export default function ArtworkList({ artworks, archived }: { artworks: AdminArtwork[]; archived: boolean }) {
+export default function ArtworkList({ artworks, archived, topBar }: { artworks: AdminArtwork[]; archived: boolean; topBar?: React.ReactNode }) {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("");
   const [technique, setTechnique] = useState("");
+  const [page, setPage] = useState(1);
 
   const keyword = query.trim().toLowerCase();
   const shown = artworks.filter(
@@ -37,14 +40,26 @@ export default function ArtworkList({ artworks, archived }: { artworks: AdminArt
       (!technique || normalizeTechnique(detail(artwork, "Teknik")) === technique)
   );
 
+  const paged = paginate(shown, page, 12); // 12 karya per halaman
+
+  // Mengubah pencarian / filter selalu kembali ke halaman 1
+  const reset = <T,>(setter: (value: T) => void) => (value: T) => {
+    setter(value);
+    setPage(1);
+  };
+
   return (
-    <section className="ac-panel ac-list-panel">
+    <div>
+      {/* Bagian ini menempel di atas saat halaman di-scroll: tab, tombol Tambah, pencarian, dan filter */}
+      <div className="cms-sticky-bar">
+        {topBar}
+        <div className="ac-panel cms-toolbar-panel">
       <div className="ac-toolbar">
         <label className="ac-search">
           <Icon name="search" size={17} />
           <input
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => reset(setQuery)(e.target.value)}
             placeholder="Cari judul atau seniman..."
             aria-label="Cari karya"
           />
@@ -53,18 +68,22 @@ export default function ArtworkList({ artworks, archived }: { artworks: AdminArt
           <AdminSelect
             label="Filter kategori"
             value={category}
-            onChange={setCategory}
+            onChange={reset(setCategory)}
             options={[{ value: "", label: "Semua Kategori" }, ...CATEGORIES.map((item) => ({ value: item, label: item }))]}
           />
           <AdminSelect
             label="Filter teknik"
             value={technique}
-            onChange={setTechnique}
+            onChange={reset(setTechnique)}
             options={[{ value: "", label: "Semua Teknik" }, ...TECHNIQUES.map((item) => ({ value: item, label: item }))]}
           />
         </div>
       </div>
 
+        </div>
+      </div>
+
+      <section className="ac-panel ac-list-panel">
       <div className="ac-catalog-head">
         <div>
           <strong>{shown.length}</strong> karya ditampilkan {archived ? "di arsip" : "dari katalog UKS"}
@@ -88,7 +107,7 @@ export default function ArtworkList({ artworks, archived }: { artworks: AdminArt
             </p>
           </div>
         ) : (
-          shown.map((artwork) => {
+          paged.items.map((artwork) => {
             const sold = archived;
             return (
               <article key={artwork.id} className="ac-artwork-card">
@@ -140,6 +159,8 @@ export default function ArtworkList({ artworks, archived }: { artworks: AdminArt
           })
         )}
       </div>
-    </section>
+      <Pagination page={paged.page} totalPages={paged.totalPages} onPage={setPage} />
+      </section>
+    </div>
   );
 }

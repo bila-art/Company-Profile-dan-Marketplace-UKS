@@ -578,3 +578,103 @@ export async function fetchAdminOrders(): Promise<AdminOrderRow[]> {
   if (error) console.error("Gagal mengambil orders (admin):", error.message);
   return ((data ?? []) as unknown as AdminOrderRow[]).map((row) => ({ ...row, total_amount: Number(row.total_amount) }));
 }
+
+// ---------------------------------------------------------
+// Panel Admin: pesanan & rekap (Pertemuan 6).
+// Memakai client ADMIN. Pemeriksaan role ADMIN dilakukan di service sebelum fungsi ini dipanggil.
+// ---------------------------------------------------------
+
+// Satu pesanan lengkap untuk halaman detail Admin (boleh pesanan milik siapa saja)
+export type AdminOrderDetailRow = {
+  id: string;
+  order_code: string;
+  status: OrderStatus;
+  recipient_name: string;
+  phone: string;
+  address: string;
+  postal_code: string | null;
+  courier: string;
+  courier_service: string;
+  subtotal: number;
+  shipping_cost: number;
+  total_amount: number;
+  tracking_number: string | null;
+  created_at: string;
+  cancelled_at: string | null;
+  order_items: { id: string; price: number; weight_gram: number; artworks: ArtworkRow | null }[];
+  payments: { payment_type: string | null; paid_at: string | null }[];
+};
+
+export async function fetchAdminOrderByCode(orderCode: string): Promise<AdminOrderDetailRow | null> {
+  const supabase = createSupabaseAdminClient();
+  const { data, error } = await supabase
+    .from("orders")
+    .select(
+      `id, order_code, status, recipient_name, phone, address, postal_code, courier, courier_service,
+       subtotal, shipping_cost, total_amount, tracking_number, created_at, cancelled_at,
+       order_items(id, price, weight_gram, artworks(${ARTWORK_COLUMNS})),
+       payments(payment_type, paid_at)`
+    )
+    .eq("order_code", orderCode)
+    .maybeSingle();
+
+  if (error) console.error("Gagal mengambil detail orders (admin):", error.message);
+  return (data as unknown as AdminOrderDetailRow) ?? null;
+}
+
+// Ubah status pesanan HANYA bila status sekarang masih sama dengan "from".
+// Kalau dua tab / dua klik datang bersamaan, hanya satu yang berhasil (true), yang lain false.
+export async function updateOrderStatusFrom(
+  orderId: string,
+  from: OrderStatus,
+  to: OrderStatus,
+  trackingNumber?: string
+): Promise<boolean> {
+  const supabase = createSupabaseAdminClient();
+  const { data, error } = await supabase
+    .from("orders")
+    .update({
+      status: to,
+      ...(trackingNumber ? { tracking_number: trackingNumber } : {}),
+      // Pesanan dibatalkan: catat juga kapan terjadinya
+      ...(to === "CANCELLED" ? { cancelled_at: new Date().toISOString() } : {}),
+    })
+    .eq("id", orderId)
+    .eq("status", from)
+    .select("id");
+
+  if (error) console.error("Gagal mengubah status orders:", error.message);
+  return (data?.length ?? 0) > 0;
+}
+
+// Pesanan yang sudah lunas (PAID, PROCESSING, SHIPPED, COMPLETED) beserta karyanya, untuk Rekap Dana Usaha
+export type RecapOrderRow = {
+  order_code: string;
+  status: string;
+  recipient_name: string;
+  subtotal: number;
+  total_amount: number;
+  created_at: string;
+  payments: { paid_at: string | null }[];
+  order_items: { id: string; price: number; artworks: { title: string; description: string | null } | null }[];
+};
+
+export async function fetchPaidOrdersForRecap(): Promise<RecapOrderRow[]> {
+  const supabase = createSupabaseAdminClient();
+  const { data, error } = await supabase
+    .from("orders")
+    .select(
+      "order_code, status, recipient_name, subtotal, total_amount, created_at, payments(paid_at), order_items(id, price, artworks(title, description))"
+    )
+    .in("status", ["PAID", "PROCESSING", "SHIPPED", "COMPLETED"])
+    .order("created_at", { ascending: false })
+    .limit(1000);
+
+  if (error) console.error("Gagal mengambil pesanan lunas (rekap):", error.message);
+  return ((data ?? []) as unknown as RecapOrderRow[]).map((row) => ({
+    ...row,
+    subtotal: Number(row.subtotal),
+    total_amount: Number(row.total_amount),
+    order_items: row.order_items.map((item) => ({ ...item, price: Number(item.price) })),
+  }));
+}

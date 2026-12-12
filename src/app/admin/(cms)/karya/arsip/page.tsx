@@ -12,10 +12,11 @@ async function ArchiveContent() {
   const all = await getAdminArtworks();
   const archived = all.filter((artwork) => artwork.status === "SOLD");
   return (
-    <>
-      <KaryaTabs active="arsip" activeCount={all.length - archived.length} archivedCount={archived.length} />
-      <ArtworkList artworks={archived} archived />
-    </>
+    <ArtworkList
+      artworks={archived}
+      archived
+      topBar={<KaryaTabs active="arsip" activeCount={all.length - archived.length} archivedCount={archived.length} />}
+    />
   );
 }
 

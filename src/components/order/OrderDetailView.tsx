@@ -45,6 +45,8 @@ function formatDateTime(value: string): string {
 // Siapa yang membatalkan? Tidak ada kolomnya, jadi dibaca dari status pembayaran dan waktu batal.
 // Kosong bila tidak diketahui
 function getCancelledBy(order: OrderDetail): string | null {
+  // Sudah pernah dibayar tetapi dibatalkan = dibatalkan Admin (pembeli hanya bisa membatalkan sebelum bayar)
+  if (order.payments[0]?.paid_at) return "Admin UKS";
   const status = order.payments[0]?.transaction_status;
   if (status === "cancel") return "Kamu";
   if (status === "expire") return "Sistem (batas waktu bayar habis)";

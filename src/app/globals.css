@@ -932,3 +932,365 @@ a.ac-button {
   font-size: 14px;
   font-weight: 600;
 }
+
+/* ----- Pesanan & Rekap Dana Usaha (Pertemuan 6) ----- */
+.cms-code-link {
+  color: var(--blue-dark);
+  font-weight: 800;
+}
+.cms-code-link:hover {
+  text-decoration: underline;
+}
+.cms-sla.late {
+  color: #c0272d;
+  font-weight: 700;
+}
+.cms-back {
+  margin-bottom: 16px;
+}
+.cms-note {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+.cms-detail-grid {
+  margin-bottom: 18px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  align-items: stretch; /* dua kartu sama tinggi dan sejajar di atas */
+}
+.cms-detail-grid > .ac-panel {
+  margin: 0;
+}
+.cms-detail-card {
+  display: flex;
+  flex-direction: column;
+}
+.cms-detail-card .ac-panel-head {
+  margin-bottom: 4px;
+}
+.cms-dl {
+  margin: 0;
+}
+.cms-dl > div {
+  padding: 11px 0;
+  border-bottom: 1px solid #edf0f3;
+  display: grid;
+  grid-template-columns: 170px minmax(0, 1fr);
+  gap: 12px;
+  font-size: 14px;
+}
+.cms-dl dt {
+  color: var(--muted);
+}
+.cms-dl dd {
+  margin: 0;
+  color: var(--navy);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.cms-status-box {
+  margin-top: 18px;
+  padding: 16px;
+  border-radius: 12px;
+  background: #f8fbfd;
+}
+.cms-status-box h4 {
+  margin: 0 0 10px;
+  color: var(--navy);
+  font-size: 15px;
+  font-weight: 800;
+}
+.cms-detail-card .cms-status-box:first-of-type {
+  margin-top: auto; /* kotak aksi menempel di bawah kartu */
+  padding-top: 16px;
+}
+.cms-danger-box {
+  margin-top: 12px !important;
+  background: #fff7f7;
+}
+.cms-status-form {
+  display: grid;
+  gap: 12px;
+}
+.cms-order-item {
+  padding: 12px 0;
+  border-bottom: 1px solid #edf0f3;
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+}
+.cms-order-item img {
+  width: 64px;
+  height: 64px;
+  border-radius: 10px;
+  object-fit: cover;
+}
+.cms-order-item span {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.cms-order-item small {
+  color: var(--muted);
+  font-size: 13px;
+}
+.cms-cost {
+  margin: 14px 0 0 auto;
+  max-width: 360px;
+}
+.cms-cost > div {
+  padding: 6px 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 14px;
+}
+.cms-cost dd {
+  margin: 0;
+}
+.cms-cost .total {
+  border-top: 1px solid var(--line);
+  margin-top: 6px;
+  padding-top: 10px;
+  font-weight: 800;
+}
+.cms-rekap-filter {
+  margin-bottom: 18px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 16px;
+}
+.cms-rekap-filter .cms-apply {
+  min-height: 48px;
+  padding: 0 28px;
+}
+.cms-rekap-actions {
+  display: flex;
+  gap: 10px;
+}
+.cms-rekap-filter .cms-archive-error {
+  flex-basis: 100%;
+}
+/* Jarak antar kartu hanya untuk kartu yang bertumpuk langsung di halaman (bukan di dalam grid) */
+.cms-app .ac-content > .ac-panel + .ac-panel,
+.cms-app .ac-content > .ac-stats + .ac-panel,
+.cms-app .ac-content > .ac-panel + .ac-stats {
+  margin-top: 18px;
+}
+.cms-estimate-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.cms-estimate-grid > div {
+  padding: 14px;
+  border-radius: 12px;
+  background: #f8fbfd;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.cms-estimate-grid span {
+  color: var(--muted);
+  font-size: 13px;
+}
+.cms-estimate-grid strong {
+  color: var(--navy);
+  font-size: 18px;
+}
+@media (max-width: 800px) {
+  .cms-rekap-filter {
+    grid-template-columns: 1fr;
+  }
+  .cms-detail-grid,
+  .cms-estimate-grid {
+    grid-template-columns: 1fr;
+  }
+  .cms-dl > div {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+}
+.cms-manage-btn {
+  padding: 7px 12px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.cms-confirm p {
+  margin: 0 0 10px;
+  font-size: 14px;
+}
+
+/* Warna tombol aksi pesanan: tiap langkah punya warna sendiri (selaras warna status) */
+.cms-app .cms-manage-btn {
+  border: 1px solid transparent;
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.cms-app .cms-manage-btn.act-paid {
+  background: #7044ad; /* Mulai Dikemas */
+}
+.cms-app .cms-manage-btn.act-processing {
+  background: #157c73; /* Serahkan ke Kurir */
+}
+.cms-app .cms-manage-btn.act-shipped {
+  background: #16764a; /* Tandai Selesai */
+}
+.cms-app .cms-manage-btn.act-pending,
+.cms-app .cms-manage-btn.act-completed,
+.cms-app .cms-manage-btn.act-cancelled {
+  background: #fff; /* Lihat Detail */
+  border-color: #dce5ec;
+  color: var(--navy);
+}
+.cms-app .cms-manage-btn.act-cancel {
+  background: #fff;
+  border-color: #f0c4c6;
+  color: #c0272d;
+}
+.cms-app .cms-manage-btn.act-cancel.solid {
+  background: #c0272d;
+  border-color: #c0272d;
+  color: #fff;
+}
+.cms-app .cms-manage-btn:hover:not(:disabled) {
+  filter: brightness(0.93);
+}
+.cms-status-form .cms-manage-btn {
+  width: 100%;
+  min-height: 46px;
+  font-size: 15px;
+}
+.cms-danger-box .cms-manage-btn {
+  min-height: 42px;
+}
+
+/* Pagination */
+.cms-pager {
+  margin-top: 18px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.cms-pager > span {
+  display: inline-flex;
+}
+.cms-pager-num,
+.cms-pager-step {
+  min-width: 38px;
+  height: 38px;
+  padding: 0 12px;
+  border: 1px solid #dce5ec;
+  border-radius: 10px;
+  background: #fff;
+  color: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.cms-pager-num:hover,
+.cms-pager-step:hover:not(.disabled) {
+  border-color: var(--navy);
+  color: var(--navy);
+}
+.cms-pager-num.active {
+  border-color: var(--navy);
+  background: var(--navy);
+  color: #fff;
+}
+.cms-pager-step.disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.cms-pager-gap {
+  color: var(--muted);
+}
+.cms-estimate-grid small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.cms-print-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Cetak / Ekspor PDF: sembunyikan menu, filter, dan tombol */
+@media print {
+  .cms-app .ac-sidebar,
+  .cms-app .ac-topbar,
+  .cms-app .cms-rekap-filter,
+  .cms-app .cms-print-btn,
+  .cms-app .cms-pager,
+  .cms-app .ac-segment {
+    display: none !important;
+  }
+  .cms-app .ac-workspace {
+    margin: 0 !important;
+  }
+  .cms-app .ac-panel,
+  .cms-app .ac-stat {
+    break-inside: avoid;
+    box-shadow: none !important;
+  }
+}
+
+/* ----- Kelola Karya: baris tab + tombol, dan bar yang menempel saat scroll ----- */
+.cms-karya-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.cms-karya-bar .cms-subtabs {
+  margin-bottom: 0;
+}
+/* Tab dan tombol Tambah Karya sama tinggi */
+.cms-karya-bar .cms-subtabs a,
+.cms-karya-bar .cms-add-btn {
+  box-sizing: border-box;
+  height: 48px;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+.cms-karya-bar .cms-add-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+}
+/* top = tinggi header (64px). Latar dibuat solid supaya kartu karya tidak tembus saat lewat di bawahnya */
+.cms-sticky-bar {
+  position: sticky;
+  top: 64px;
+  z-index: 20;
+  margin: 0 -3vw 14px;
+  padding: 12px 3vw;
+  background: #fbfaf7;
+  display: grid;
+  gap: 12px;
+}
+.cms-toolbar-panel {
+  padding: 12px 14px;
+}
+.cms-toolbar-panel .ac-toolbar {
+  margin-bottom: 0;
+}
+/* Di HP bar-nya terlalu tinggi untuk menempel, jadi ikut ter-scroll biasa */
+@media (max-width: 700px) {
+  .cms-sticky-bar {
+    position: static;
+  }
+}

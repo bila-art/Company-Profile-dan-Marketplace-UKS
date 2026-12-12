@@ -58,7 +58,7 @@ export default function DashboardView({ summary }: { summary: DashboardSummary }
             <p className="cms-empty">Tidak ada pesanan yang perlu diproses.</p>
           ) : (
             summary.awaitingProcess.map((order) => (
-              <Link key={order.code} href="/admin/pesanan">
+              <Link key={order.code} href={`/admin/pesanan/${order.code}`}>
                 <span>
                   <small>#{order.code}</small>
                   <strong>
