@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { SalesSeries } from "@/lib/types/artwork";
+import { formatRupiah } from "@/lib/utils/formatRupiah";
 
 // Batas atas sumbu Y dibulatkan ke angka "cantik" supaya label rapi (Rp 2jt, Rp 4jt, ...)
 function niceStep(max: number): number {
@@ -23,6 +24,8 @@ const TOP = 12; // ruang kosong di atas garis tertinggi
 export default function SalesChart({ series }: { series: SalesSeries[] }) {
   const [activeKey, setActiveKey] = useState(series[1]?.key ?? series[0].key);
   const active = series.find((item) => item.key === activeKey) ?? series[0];
+  // Indeks titik yang sedang disorot kursor (null = kursor di luar grafik)
+  const [hovered, setHovered] = useState<number | null>(null);
 
   const max = Math.max(...active.points.map((p) => p.value), 0);
   const step = niceStep(max || 1_000_000);
@@ -49,6 +52,17 @@ export default function SalesChart({ series }: { series: SalesSeries[] }) {
     Math.round((i * (active.points.length - 1)) / Math.max(labelCount - 1, 1))
   );
 
+  // Kursor bergerak di atas grafik: cari titik data yang x-nya paling dekat
+  function handleMove(event: React.MouseEvent<HTMLDivElement>) {
+    const box = event.currentTarget.getBoundingClientRect();
+    const fraction = (event.clientX - box.left) / box.width;
+    const index = Math.round(fraction * (active.points.length - 1));
+    setHovered(Math.min(Math.max(index, 0), active.points.length - 1));
+  }
+
+  const hoverPoint = hovered === null ? null : active.points[hovered];
+  const hoverCoord = hovered === null ? null : coords[hovered];
+
   const yLabels = [4, 3, 2, 1, 0].map((n) => formatAxis(step * n));
 
   return (
@@ -66,7 +80,10 @@ export default function SalesChart({ series }: { series: SalesSeries[] }) {
               role="tab"
               aria-selected={item.key === active.key}
               className={item.key === active.key ? "active" : ""}
-              onClick={() => setActiveKey(item.key)}
+              onClick={() => {
+                setActiveKey(item.key);
+                setHovered(null);
+              }}
             >
               {item.label}
             </button>
@@ -102,6 +119,26 @@ export default function SalesChart({ series }: { series: SalesSeries[] }) {
             top: `calc((100% - 22px) * ${last.y / HEIGHT})`,
           }}
         />
+        {/* Lapisan transparan di atas area grafik: menangkap gerakan kursor lalu menampilkan popup pendapatan */}
+        <div className="cms-chart-hover" onMouseMove={handleMove} onMouseLeave={() => setHovered(null)}>
+          {hoverPoint && hoverCoord && (
+            <>
+              <span className="cms-chart-guide" style={{ left: `${(hoverCoord.x / WIDTH) * 100}%` }} />
+              <span
+                className="cms-chart-hover-dot"
+                style={{ left: `${(hoverCoord.x / WIDTH) * 100}%`, top: `${(hoverCoord.y / HEIGHT) * 100}%` }}
+              />
+              <div
+                className={`cms-chart-tooltip ${hoverCoord.x / WIDTH < 0.15 ? "to-right" : hoverCoord.x / WIDTH > 0.85 ? "to-left" : ""}`}
+                style={{ left: `${(hoverCoord.x / WIDTH) * 100}%`, top: `${(hoverCoord.y / HEIGHT) * 100}%` }}
+                role="status"
+              >
+                <small>{hoverPoint.label}</small>
+                <strong>{formatRupiah(hoverPoint.value)}</strong>
+              </div>
+            </>
+          )}
+        </div>
         <div className="cms-chart-days" aria-hidden="true">
           {labelIndexes.map((index) => (
             <span key={index}>{active.points[index].label}</span>

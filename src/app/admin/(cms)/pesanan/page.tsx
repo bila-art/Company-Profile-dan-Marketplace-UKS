@@ -18,7 +18,10 @@ async function OrderListContent({ searchParams }: { searchParams: Promise<{ stat
 
   return (
     <>
-      <OrderStatusTabs active={active} counts={list.counts} />
+      {/* Tab status menempel di atas saat halaman di-scroll */}
+      <div className="cms-sticky-bar">
+        <OrderStatusTabs active={active} counts={list.counts} />
+      </div>
       <section className="ac-panel ac-list-panel">
         <AdminOrderTable orders={list.orders} />
         <Pagination

@@ -176,6 +176,13 @@ const iconPaths: Record<string, ReactNode> = {
       <path d="m8 14 4-4 4 4" />
     </>
   ),
+  // Kamera dengan tanda plus di tengahnya (tombol ganti foto profil)
+  camera: (
+    <>
+      <path d="M4 8h3l1.5-2h7L17 8h3v11H4Z" />
+      <path d="M12 11v5M9.5 13.5h5" />
+    </>
+  ),
   plus: (
     <>
       <path d="M12 5v14M5 12h14" />

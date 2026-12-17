@@ -5,7 +5,7 @@
 
 export const CERTIFICATE_CONFIG = {
   // Penandatangan sebagai Ketua Umum UKS
-  chairName: "Nama Ketua Umum UKS", // TODO: ganti dengan nama Ketua Umum yang asli
+  chairName: "Dzakky Ahmad Mufti",
   chairTitle: "Ketua Umum UKM Seni (UKS) Politeknik Negeri Padang",
 
   // Letak file PNG tanda tangan (taruh di folder public/, latar transparan lebih bagus).

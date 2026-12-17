@@ -61,6 +61,7 @@ export default function RekapFilter({ start, end }: { start: string; end: string
   }
 
   return (
+    <div className="cms-sticky-bar cms-rekap-sticky">
     <section className="ac-panel cms-rekap-filter">
       <div className="ac-field">
         <span>Periode</span>
@@ -84,5 +85,6 @@ export default function RekapFilter({ start, end }: { start: string; end: string
       </button>
       {invalidRange && <p className="cms-archive-error">Tanggal mulai tidak boleh setelah tanggal akhir.</p>}
     </section>
+    </div>
   );
 }

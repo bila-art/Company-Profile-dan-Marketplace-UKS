@@ -1,8 +1,7 @@
 import type { UserProfile } from "@/lib/types/auth";
-import Avatar from "./Avatar";
 import ProfileEditForm from "./ProfileEditForm";
 
-// Isi tab Profil Saya
+// Isi tab Profil Saya: langsung berupa form edit profil (foto, nama, email)
 export default function ProfileView({ user }: { user: UserProfile }) {
   const name = user.full_name || user.email;
 
@@ -11,13 +10,8 @@ export default function ProfileView({ user }: { user: UserProfile }) {
       <h1>
         Profil <em>Saya</em>
       </h1>
-      <div className="profile-card">
-        <Avatar name={name} url={user.avatar_url} />
-        <h2>{name}</h2>
-        <span>{user.email}</span>
-      </div>
-      {/* Tombol Edit Profil dan formnya ada di komponen client, karena punya state */}
-      <ProfileEditForm fullName={user.full_name ?? ""} email={user.email} />
+      {/* Form-nya komponen client, karena punya state (nama, foto baru, pesan) */}
+      <ProfileEditForm fullName={user.full_name ?? ""} email={user.email} displayName={name} avatarUrl={user.avatar_url} />
     </>
   );
 }

@@ -4302,8 +4302,8 @@ h1 em,
   border: 0;
 }
 .events-tabs button.active {
-  border-color: var(--navy);
-  background: var(--navy);
+  border-color: var(--orange);
+  background: var(--orange);
   color: white;
 }
 .event-modal-wrap {
@@ -5043,11 +5043,12 @@ footer {
   color: var(--muted);
   font-size: 13px;
 }
+/* Tombol kategori yang sedang dipilih: oranye dengan tulisan putih */
 .category-row button.active {
-  background: var(--blue);
-  color: var(--navy);
+  background: var(--orange);
+  color: white;
   font-weight: 800;
-  border-color: var(--blue);
+  border-color: var(--orange);
 }
 .results-row {
   display: flex;

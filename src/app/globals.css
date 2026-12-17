@@ -637,6 +637,61 @@ a.ac-button {
   color: #9ca3af;
   font-size: 13px;
 }
+/* Popup pendapatan saat kursor di atas grafik. Lapisan ini menutupi area garis (di luar label sumbu) */
+.cms-chart-hover {
+  position: absolute;
+  left: 38px;
+  right: 0;
+  top: 0;
+  bottom: 22px;
+  cursor: crosshair;
+}
+.cms-chart-guide {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: #cfe3ef;
+  pointer-events: none;
+}
+.cms-chart-hover-dot {
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  margin: -6px 0 0 -6px;
+  border: 2px solid white;
+  border-radius: 50%;
+  background: #168fc9;
+  box-shadow: 0 1px 4px rgba(23, 38, 88, 0.3);
+  pointer-events: none;
+}
+.cms-chart-tooltip {
+  position: absolute;
+  transform: translate(-50%, calc(-100% - 14px));
+  padding: 7px 12px;
+  border-radius: 10px;
+  background: var(--navy);
+  color: #fff;
+  white-space: nowrap;
+  display: grid;
+  gap: 1px;
+  pointer-events: none;
+  box-shadow: 0 6px 18px rgba(23, 38, 88, 0.25);
+}
+.cms-chart-tooltip small {
+  font-size: 11px;
+  opacity: 0.75;
+}
+.cms-chart-tooltip strong {
+  font-size: 14px;
+}
+/* Dekat tepi kiri/kanan: popup digeser supaya tidak terpotong */
+.cms-chart-tooltip.to-right {
+  transform: translate(-12px, calc(-100% - 14px));
+}
+.cms-chart-tooltip.to-left {
+  transform: translate(calc(-100% + 12px), calc(-100% - 14px));
+}
 .cms-chart-dot {
   position: absolute;
   width: 11px;
@@ -1230,7 +1285,7 @@ a.ac-button {
 @media print {
   .cms-app .ac-sidebar,
   .cms-app .ac-topbar,
-  .cms-app .cms-rekap-filter,
+  .cms-app .cms-rekap-sticky,
   .cms-app .cms-print-btn,
   .cms-app .cms-pager,
   .cms-app .ac-segment {
@@ -1246,30 +1301,32 @@ a.ac-button {
   }
 }
 
-/* ----- Kelola Karya: baris tab + tombol, dan bar yang menempel saat scroll ----- */
+/* ----- Kelola Karya: baris pencarian + tombol Tambah, dan bar yang menempel saat scroll ----- */
 .cms-karya-bar {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 12px;
-  flex-wrap: wrap;
 }
-.cms-karya-bar .cms-subtabs {
-  margin-bottom: 0;
+.cms-karya-bar .cms-toolbar-panel {
+  flex: 1;
+  min-width: 0;
 }
-/* Tab dan tombol Tambah Karya sama tinggi */
-.cms-karya-bar .cms-subtabs a,
 .cms-karya-bar .cms-add-btn {
   box-sizing: border-box;
   height: 48px;
   padding-top: 0;
   padding-bottom: 0;
-}
-.cms-karya-bar .cms-add-btn {
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  flex-shrink: 0;
   font-size: 15px;
+}
+/* Tab, pencarian, dan filter di dalam bar yang menempel tidak butuh jarak bawah sendiri */
+.cms-sticky-bar .cms-subtabs,
+.cms-sticky-bar .cms-rekap-filter,
+.cms-sticky-bar .cms-event-bar {
+  margin-bottom: 0;
 }
 /* top = tinggi header (64px). Latar dibuat solid supaya kartu karya tidak tembus saat lewat di bawahnya */
 .cms-sticky-bar {
@@ -1292,6 +1349,10 @@ a.ac-button {
 @media (max-width: 700px) {
   .cms-sticky-bar {
     position: static;
+  }
+  .cms-karya-bar {
+    flex-direction: column;
+    align-items: stretch;
   }
 }
 
@@ -1341,8 +1402,7 @@ a.ac-button {
   margin-bottom: 16px;
 }
 .cms-event-bar .ac-search {
-  flex: 1;
-  max-width: 420px;
+  flex: 1; /* memanjang sampai dekat tombol Tambah Kegiatan */
 }
 .cms-event-list {
   list-style: none;
@@ -1548,6 +1608,24 @@ a.ac-profile-trigger:hover {
   align-self: flex-start;
   width: fit-content;
 }
+/* Tampilan pengunjung: tombol sejajar dengan tepi kiri foto karya (padding yang sama dengan .product-detail) */
+.detail-page > .detail-back {
+  margin-top: 24px;
+  margin-left: max(5vw, 32px);
+}
+/* Di dalam akun pembeli, kolom sudah tanpa padding, jadi tidak perlu geser */
+.account-detail-view .detail-page > .detail-back {
+  margin-top: 0;
+  margin-left: 0;
+}
+@media (max-width: 900px) {
+  .detail-page > .detail-back {
+    margin-left: 20px;
+  }
+  .account-detail-view .detail-page > .detail-back {
+    margin-left: 0;
+  }
+}
 
 /* Tab kategori "Pesanan Saya" memakai <a>, jadi gayanya disamakan dengan tombol .category-row */
 .category-row a {
@@ -1679,7 +1757,7 @@ a.ac-profile-trigger:hover {
 }
 .profile-edit {
   max-width: 520px;
-  margin: 0 auto;
+  margin: 0; /* rata kiri */
 }
 .profile-edit input:disabled {
   background: var(--pale);
@@ -1689,18 +1767,20 @@ a.ac-profile-trigger:hover {
 .profile-photo-row {
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
   gap: 10px;
 }
 .profile-photo-row .profile-avatar {
   width: 96px;
   height: 96px;
+  font-size: 36px;
   object-fit: cover;
 }
 .profile-buttons {
   display: flex;
+  flex-wrap: wrap;
   gap: 12px;
-  justify-content: center;
+  justify-content: flex-start;
 }
 .profile-error {
   margin: 0;
@@ -1913,68 +1993,10 @@ a.ac-profile-trigger:hover {
     gap: 26px;
   }
 }
-/* Cetak / Simpan PDF: hanya lembar sertifikat yang tercetak, satu halaman A4 landscape */
-@page {
-  size: A4 landscape;
-  margin: 8mm;
-}
+/* Sertifikat hanya untuk dilihat: kalau halaman dicetak lewat Ctrl+P, lembarnya tidak ikut tercetak */
 @media print {
-  header.navbar,
-  .app footer,
-  .account-page > aside,
-  .account-navbar,
-  .account-mobile-menu,
-  .cert-toolbar {
-    display: none !important;
-  }
-  .account-page {
-    display: block;
-    min-height: 0;
-    padding: 0;
-  }
   .cert-page {
-    max-width: none;
-    padding: 0;
-  }
-  .cert-sheet {
-    border: 0;
-    box-shadow: none;
-    padding: 0;
-    break-inside: avoid;
-  }
-  .cert-frame {
-    padding: 8mm 14mm 6mm;
-    -webkit-print-color-adjust: exact;
-    print-color-adjust: exact;
-  }
-  .cert-head img {
-    width: 17mm;
-  }
-  .cert-title-block {
-    margin: 4mm 0 3mm;
-  }
-  .cert-sheet .cert-title {
-    font-size: 24pt;
-  }
-  .cert-statement {
-    margin-bottom: 4mm;
-    font-size: 10.5pt;
-  }
-  .cert-image {
-    max-height: 48mm;
-  }
-  .cert-artwork-title {
-    font-size: 18pt;
-    margin-bottom: 3mm;
-  }
-  .cert-signatures {
-    margin-top: 6mm;
-  }
-  .cert-signature-slot {
-    height: 18mm;
-  }
-  .cert-motto {
-    margin-top: 5mm;
+    display: none !important;
   }
 }
 
@@ -2018,4 +2040,144 @@ a.ac-profile-trigger:hover {
   .product-grid.product-masonry:not(.list-view) .product-info h3 {
     font-size: 15px;
   }
+}
+
+/* ===== Akun pembeli: menu samping setinggi layar, navbar atas hanya di kolom kanan (seperti admin) ===== */
+.account-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  height: 64px;
+  align-self: start;
+  padding: 0 max(5vw, 32px);
+  display: flex;
+  align-items: center;
+  justify-content: center; /* logo di tengah navbar */
+  background: #fbfaf7;
+  border-bottom: 1px solid #dde4eb;
+  box-shadow: 0 2px 8px rgba(23, 38, 88, 0.06);
+}
+/* Hanya gambar logo di navbar, tulisan "UKS" disembunyikan */
+.account-topbar-logo .logo-lockup span {
+  display: none;
+}
+.account-topbar-logo .logo-lockup img {
+  width: 64px;
+  height: 42px;
+}
+.account-page > aside .account-logout {
+  margin-top: auto;
+  padding-top: 15px;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  min-height: 48px;
+}
+/* Layar lebar: menu samping menempel di kiri layar (lebar 240px seperti menu admin), setinggi layar,
+   dan tetap diam saat halaman di-scroll. Navbar dan isi tab ada di kolom kanan. */
+@media (min-width: 901px) {
+  /* Tanpa padding bawah di sini: jarak bawah ada di section. Kalau tidak, area grid berakhir 120px
+     sebelum dasar halaman dan menu yang sticky ikut terangkat saat scroll sampai paling bawah. */
+  .account-page {
+    padding: 0;
+    min-height: 100vh;
+    gap: 0;
+    grid-template-columns: 240px minmax(0, 1fr);
+  }
+  .account-page > aside {
+    grid-column: 1;
+    grid-row: 1;
+    position: sticky;
+    top: 0;
+    align-self: start;
+    height: 100vh;
+    padding: 26px 16px 24px;
+    text-align: center; /* foto, nama, dan email di tengah; tab tetap rata kiri (lihat di bawah) */
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+  }
+  .account-page > aside .profile-avatar {
+    margin: 0 auto;
+  }
+  .account-page > aside > span {
+    margin-bottom: 22px;
+    word-break: break-all;
+  }
+  /* Ukuran kotak tab disamakan dengan menu admin */
+  .account-page > aside a {
+    min-height: 44px;
+    padding: 0 13px;
+    gap: 11px;
+  }
+  .account-page > .account-topbar {
+    grid-column: 2;
+    grid-row: 1;
+    margin: 0;
+    padding: 0 max(5vw, 32px);
+  }
+  .account-page > section {
+    grid-column: 2;
+    grid-row: 1;
+    padding: 104px max(5vw, 32px) 120px clamp(24px, 4vw, 56px); /* atas: 64px navbar + 40px jarak */
+  }
+}
+@media (max-width: 900px) {
+  .account-topbar {
+    display: none; /* HP memakai .account-navbar */
+  }
+}
+
+/* Elemen yang menempel saat scroll di halaman akun pembeli harus berhenti tepat di bawah navbar atas (64px) */
+@media (min-width: 901px) {
+  .account-page .account-collection-tools,
+  .account-page .buyer-order-view .order-filter-chips {
+    top: 64px;
+  }
+  .account-page .account-detail-view .detail-gallery {
+    top: 88px;
+  }
+}
+
+/* Foto profil dengan tombol kamera + plus di pojok kanan bawah */
+.profile-avatar-edit {
+  position: relative;
+  width: 96px;
+  height: 96px;
+}
+.profile-avatar-edit .profile-avatar {
+  width: 96px;
+  height: 96px;
+  font-size: 36px;
+  object-fit: cover;
+}
+.profile-camera-btn {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  width: 36px;
+  height: 36px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: var(--orange);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.profile-camera-btn:hover:not(:disabled) {
+  filter: brightness(0.95);
+}
+.profile-camera-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Tab yang tersenggol kursor berubah jadi biru yang lebih muda dari tab aktif (menu samping dan menu geser HP) */
+.account-page aside a,
+.account-menu-panel nav a {
+  transition: background-color 0.15s ease;
+}
+.account-page aside a:not(.active):hover,
+.account-menu-panel nav a:not(.active):hover {
+  background: #f3fbff;
 }

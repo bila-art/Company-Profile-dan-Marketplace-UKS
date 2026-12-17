@@ -4,10 +4,14 @@ import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 import { updateProfileAction } from "@/app/akun/actions";
 import { AVATAR_TYPES, MAX_NAME_LENGTH } from "@/lib/utils/avatar";
+import Icon from "@/components/ui/Icon";
+import Avatar from "./Avatar";
 
 type ProfileEditFormProps = {
   fullName: string;
   email: string;
+  displayName: string; // nama untuk huruf pertama di foto bila belum punya foto
+  avatarUrl: string | null;
 };
 
 const AVATAR_SIZE = 400; // foto dikecilkan jadi 400 x 400 px sebelum diunggah
@@ -29,11 +33,10 @@ async function shrinkImage(file: File): Promise<File> {
   return new File([blob], "avatar.jpg", { type: "image/jpeg" });
 }
 
-// Tombol "Edit Profil" yang membuka form nama + foto. Email hanya ditampilkan, tidak bisa diubah.
-export default function ProfileEditForm({ fullName, email }: ProfileEditFormProps) {
+// Form profil yang langsung terbuka: foto, nama, dan email (email hanya ditampilkan, tidak bisa diubah)
+export default function ProfileEditForm({ fullName, email, displayName, avatarUrl }: ProfileEditFormProps) {
   const router = useRouter();
   const fileInput = useRef<HTMLInputElement>(null);
-  const [editing, setEditing] = useState(false);
   const [name, setName] = useState(fullName);
   const [photo, setPhoto] = useState<File | null>(null); // foto baru yang sudah dikecilkan
   const [preview, setPreview] = useState<string | null>(null);
@@ -41,25 +44,21 @@ export default function ProfileEditForm({ fullName, email }: ProfileEditFormProp
   const [saved, setSaved] = useState(false);
   const [pending, startTransition] = useTransition();
 
-  const openForm = () => {
-    setName(fullName);
-    setSaved(false);
-    setError(null);
-    setEditing(true);
-  };
-
-  const closeForm = () => {
+  // Tombol Batal: kembalikan nama dan foto ke keadaan semula (yang tersimpan di akun)
+  const resetForm = () => {
     if (preview) URL.revokeObjectURL(preview);
+    setName(fullName);
     setPhoto(null);
     setPreview(null);
     setError(null);
-    setEditing(false);
+    setSaved(false);
   };
 
   // Pembeli memilih foto: cek jenisnya, lalu kecilkan dan tampilkan pratinjaunya
   async function handlePick(file: File | undefined) {
     if (!file) return;
     setError(null);
+    setSaved(false);
     if (!AVATAR_TYPES[file.type]) return setError("Foto harus berformat JPEG, PNG, atau WebP.");
     try {
       const small = await shrinkImage(file);
@@ -83,31 +82,32 @@ export default function ProfileEditForm({ fullName, email }: ProfileEditFormProp
     startTransition(async () => {
       const result = await updateProfileAction(data);
       if (result.error) return setError(result.error);
-      closeForm();
+      if (preview) URL.revokeObjectURL(preview);
+      setPhoto(null);
+      setPreview(null);
       setSaved(true);
       router.refresh(); // muat ulang data supaya nama / foto baru langsung tampil
     });
   }
 
-  if (!editing) {
-    return (
-      <div className="profile-actions">
-        {saved && (
-          <p className="profile-success" role="status">
-            Profil berhasil diperbarui.
-          </p>
-        )}
-        <button type="button" className="button button-primary" onClick={openForm}>
-          Edit Profil
-        </button>
-      </div>
-    );
-  }
-
   return (
     <form className="profile-form form-grid profile-edit" onSubmit={handleSubmit}>
+      {/* Foto profil saat ini (atau pratinjau foto baru) */}
       <div className="wide profile-photo-row">
-        {preview ? <img className="profile-avatar" src={preview} alt="Pratinjau foto baru" /> : null}
+        <div className="profile-avatar-edit">
+          {preview ? <img className="profile-avatar" src={preview} alt="Pratinjau foto baru" /> : <Avatar name={displayName} url={avatarUrl} />}
+          {/* Ikon kamera + plus di sebelah foto: klik untuk memilih foto baru */}
+          <button
+            type="button"
+            className="profile-camera-btn"
+            onClick={() => fileInput.current?.click()}
+            disabled={pending}
+            aria-label="Ubah foto profil"
+            title="Ubah foto profil"
+          >
+            <Icon name="camera" size={18} />
+          </button>
+        </div>
         <input
           ref={fileInput}
           type="file"
@@ -115,9 +115,6 @@ export default function ProfileEditForm({ fullName, email }: ProfileEditFormProp
           hidden
           onChange={(event) => handlePick(event.target.files?.[0])}
         />
-        <button type="button" className="button button-ghost" onClick={() => fileInput.current?.click()}>
-          {preview ? "Ganti Foto Lagi" : "Pilih Foto Baru"}
-        </button>
         <small>JPEG, PNG, atau WebP. Foto otomatis dipotong persegi.</small>
       </div>
 
@@ -137,12 +134,17 @@ export default function ProfileEditForm({ fullName, email }: ProfileEditFormProp
           {error}
         </p>
       )}
+      {saved && (
+        <p className="wide profile-success" role="status">
+          Profil berhasil diperbarui.
+        </p>
+      )}
 
       <div className="wide profile-buttons">
         <button type="submit" className="button button-primary" disabled={pending}>
-          {pending ? "Menyimpan..." : "Simpan"}
+          {pending ? "Menyimpan..." : "Ganti Profil"}
         </button>
-        <button type="button" className="button button-ghost" onClick={closeForm} disabled={pending}>
+        <button type="button" className="button button-ghost" onClick={resetForm} disabled={pending}>
           Batal
         </button>
       </div>

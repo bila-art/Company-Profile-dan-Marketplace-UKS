@@ -4,7 +4,6 @@ import Icon from "@/components/ui/Icon";
 import { CERTIFICATE_CONFIG } from "@/lib/config/certificate";
 import { makeCertificateNumber, toSignatureSlug } from "@/lib/utils/certificate";
 import { getArtworkById } from "@/services/CatalogService";
-import CertificatePrintButton from "./CertificatePrintButton";
 import SignatureSlot from "./SignatureSlot";
 
 type CertificateContentProps = {
@@ -41,13 +40,12 @@ export default async function CertificateContent({ params, searchParams, basePat
 
   return (
     <div className="cert-page">
-      {/* Bar atas: Kembali di kiri, cetak di kanan. Disembunyikan saat dicetak */}
+      {/* Bar atas: hanya tombol Kembali. Sertifikat khusus untuk dilihat, tidak ada tombol cetak/unduh */}
       <div className="cert-toolbar">
         <Link href={backHref} className="button button-ghost">
           <Icon name="left" size={18} />
           Kembali
         </Link>
-        <CertificatePrintButton />
       </div>
 
       <article className="cert-sheet" aria-label={`Sertifikat keaslian ${artwork.title}`}>

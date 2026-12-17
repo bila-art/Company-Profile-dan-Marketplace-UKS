@@ -29,7 +29,9 @@ export default function ActivityList({ activities }: { activities: ActivityCardD
   const paged = paginate(shown, page, 8); // 8 kegiatan per halaman
 
   return (
-    <section className="ac-panel ac-list-panel">
+    <div>
+      {/* Pencarian, tombol Tambah, dan kategori menempel di atas saat halaman di-scroll */}
+      <div className="cms-sticky-bar">
       <div className="cms-event-bar">
         <label className="ac-search">
           <Icon name="search" size={17} />
@@ -64,7 +66,9 @@ export default function ActivityList({ activities }: { activities: ActivityCardD
           </button>
         ))}
       </nav>
+      </div>
 
+      <section className="ac-panel ac-list-panel">
       {shown.length === 0 ? (
         <div className="ac-artwork-empty">
           <span>
@@ -101,6 +105,7 @@ export default function ActivityList({ activities }: { activities: ActivityCardD
         </ul>
       )}
       <Pagination page={paged.page} totalPages={paged.totalPages} onPage={setPage} />
-    </section>
+      </section>
+    </div>
   );
 }

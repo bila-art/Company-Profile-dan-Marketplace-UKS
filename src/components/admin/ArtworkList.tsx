@@ -50,37 +50,42 @@ export default function ArtworkList({ artworks, archived, topBar }: { artworks: 
 
   return (
     <div>
-      {/* Bagian ini menempel di atas saat halaman di-scroll: tab, tombol Tambah, pencarian, dan filter */}
+      {/* Bagian ini menempel di atas saat halaman di-scroll.
+          Baris atas: pencarian + filter (kiri) sejajar tombol Tambah Karya (kanan). Di bawahnya tab Aktif / Arsip. */}
       <div className="cms-sticky-bar">
+        <div className="cms-karya-bar">
+          <div className="ac-panel cms-toolbar-panel">
+            <div className="ac-toolbar">
+              <label className="ac-search">
+                <Icon name="search" size={17} />
+                <input
+                  value={query}
+                  onChange={(e) => reset(setQuery)(e.target.value)}
+                  placeholder="Cari judul atau seniman..."
+                  aria-label="Cari karya"
+                />
+              </label>
+              <div className="ac-dropdown-filters cms-filters">
+                <AdminSelect
+                  label="Filter kategori"
+                  value={category}
+                  onChange={reset(setCategory)}
+                  options={[{ value: "", label: "Semua Kategori" }, ...CATEGORIES.map((item) => ({ value: item, label: item }))]}
+                />
+                <AdminSelect
+                  label="Filter teknik"
+                  value={technique}
+                  onChange={reset(setTechnique)}
+                  options={[{ value: "", label: "Semua Teknik" }, ...TECHNIQUES.map((item) => ({ value: item, label: item }))]}
+                />
+              </div>
+            </div>
+          </div>
+          <Link href="/admin/karya/baru" className="ac-button primary cms-add-btn">
+            <Icon name="plus" size={16} /> Tambah Karya
+          </Link>
+        </div>
         {topBar}
-        <div className="ac-panel cms-toolbar-panel">
-      <div className="ac-toolbar">
-        <label className="ac-search">
-          <Icon name="search" size={17} />
-          <input
-            value={query}
-            onChange={(e) => reset(setQuery)(e.target.value)}
-            placeholder="Cari judul atau seniman..."
-            aria-label="Cari karya"
-          />
-        </label>
-        <div className="ac-dropdown-filters cms-filters">
-          <AdminSelect
-            label="Filter kategori"
-            value={category}
-            onChange={reset(setCategory)}
-            options={[{ value: "", label: "Semua Kategori" }, ...CATEGORIES.map((item) => ({ value: item, label: item }))]}
-          />
-          <AdminSelect
-            label="Filter teknik"
-            value={technique}
-            onChange={reset(setTechnique)}
-            options={[{ value: "", label: "Semua Teknik" }, ...TECHNIQUES.map((item) => ({ value: item, label: item }))]}
-          />
-        </div>
-      </div>
-
-        </div>
       </div>
 
       <section className="ac-panel ac-list-panel">
