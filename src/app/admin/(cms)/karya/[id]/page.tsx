@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import Icon from "@/components/ui/Icon";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import ArtworkForm from "@/components/admin/ArtworkForm";
@@ -20,6 +22,9 @@ async function EditArtwork({ params }: { params: Promise<{ id: string }> }) {
 export default function EditArtworkPage({ params }: PageProps<"/admin/karya/[id]">) {
   return (
     <>
+      <Link href="/admin/karya" className="cms-link cms-back">
+        <Icon name="left" size={15} /> Kembali ke Kelola Karya
+      </Link>
       <div className="ac-page-head">
         <div>
           <h2>

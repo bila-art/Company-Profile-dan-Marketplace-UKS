@@ -1,5 +1,3 @@
-import Link from "next/link";
-import Icon from "@/components/ui/Icon";
 import type { AdminOrderDetail } from "@/lib/types/adminOrder";
 import { formatRupiah } from "@/lib/utils/formatRupiah";
 import { ORDER_STATUS, formatDateTime } from "@/lib/utils/orderStatus";
@@ -24,10 +22,6 @@ export default function AdminOrderDetailView({ order }: { order: AdminOrderDetai
 
   return (
     <>
-      <Link href="/admin/pesanan" className="cms-link cms-back">
-        <Icon name="left" size={15} /> Kembali ke daftar pesanan
-      </Link>
-
       <div className="cms-detail-grid">
         {/* Kiri: penerima dan alamat */}
         <section className="ac-panel cms-detail-card">

@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import Icon from "@/components/ui/Icon";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import ActivityForm from "@/components/admin/ActivityForm";
@@ -20,6 +22,9 @@ async function EditActivity({ params }: { params: Promise<{ id: string }> }) {
 export default function EditActivityPage({ params }: { params: Promise<{ id: string }> }) {
   return (
     <>
+      <Link href="/admin/event" className="cms-link cms-back">
+        <Icon name="left" size={15} /> Kembali ke Kelola Event
+      </Link>
       <div className="ac-page-head">
         <div>
           <h2>

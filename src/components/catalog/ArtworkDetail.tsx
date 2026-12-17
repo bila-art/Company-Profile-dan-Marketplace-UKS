@@ -69,7 +69,9 @@ export default function ArtworkDetail({ artwork, basePath, inCart = false }: Art
             ))}
             <div>
               <span>Ketersediaan</span>
-              <strong className={sold ? "" : "available-dot"}>{sold ? "Terjual" : "Tersedia"}</strong>
+              <strong className={sold || artwork.held ? "" : "available-dot"}>
+                {sold ? "Terjual" : artwork.held ? "Pending" : "Tersedia"}
+              </strong>
             </div>
           </div>
 
@@ -90,10 +92,18 @@ export default function ArtworkDetail({ artwork, basePath, inCart = false }: Art
 
           <ShippingNotice termsHref={termsHref} />
 
+          {artwork.held && (
+            <p role="status">
+              Karya ini sedang menunggu pembayaran, jadi belum bisa dipesan. Kalau pesanannya batal atau kedaluwarsa,
+              karyanya bisa dipesan lagi.{" "}
+              {inAccount && <Link href="/akun/pesanan">Itu pesananmu? Cek Pesanan Saya.</Link>}
+            </p>
+          )}
+
           <div className="detail-actions">
-            {sold ? (
+            {sold || artwork.held ? (
               <button type="button" className="button button-primary" disabled>
-                Karya sudah terjual
+                {sold ? "Karya sudah terjual" : "Menunggu pembayaran"}
               </button>
             ) : (
               <>

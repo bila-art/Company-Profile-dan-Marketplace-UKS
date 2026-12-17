@@ -1,6 +1,5 @@
-import { PAYMENT_WINDOW_HOURS, cancelTransaction } from "@/gateways/MidtransGateway";
+import { cancelTransaction } from "@/gateways/MidtransGateway";
 import {
-  fetchHeldArtworkIds,
   fetchOrderByCode,
   fetchOrders,
   fetchPaymentByOrderId,
@@ -53,9 +52,7 @@ export async function createOrder(userId: string, input: NewOrderInput): Promise
   }
 
   // Karya yang sedang ditahan pesanan lain (menunggu pembayaran) tidak boleh dipesan lagi
-  const since = new Date(Date.now() - PAYMENT_WINDOW_HOURS * 60 * 60 * 1000).toISOString();
-  const held = await fetchHeldArtworkIds(ids, since);
-  if (held.length > 0) {
+  if (artworks.some((artwork) => artwork.held)) {
     return fail("Karya ini sedang menunggu pembayaran dari pesanan lain. Cek Pesanan Saya kalau itu pesananmu, ya.");
   }
 

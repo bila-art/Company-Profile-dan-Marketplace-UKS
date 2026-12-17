@@ -26,6 +26,12 @@ export function hasMidtransKey(): boolean {
   return Boolean(process.env.MIDTRANS_SERVER_KEY);
 }
 
+// Format waktu yang diminta Midtrans (WIB), contoh: "2026-12-17 10:15:00 +0700"
+function toMidtransTime(value: string): string {
+  const wib = new Date(new Date(value).getTime() + 7 * 60 * 60 * 1000);
+  return `${wib.toISOString().slice(0, 19).replace("T", " ")} +0700`;
+}
+
 // Minta Snap token. Token inilah yang membuka popup pembayaran di browser
 export async function createSnapToken(request: SnapRequest): Promise<string> {
   const response = await fetch(SNAP_URL, {
@@ -48,9 +54,8 @@ export async function createSnapToken(request: SnapRequest): Promise<string> {
         email: request.customer.email,
         phone: request.customer.phone,
       },
-      expiry: { unit: "hours", duration: PAYMENT_WINDOW_HOURS },
-      // Hanya tampilkan metode yang dipilih pembeli di checkout
-      ...(request.enabledPayments && { enabled_payments: request.enabledPayments }),
+      // Batas bayar dihitung dari waktu pesanan dibuat, sama dengan batas penahanan karya
+      expiry: { start_time: toMidtransTime(request.orderCreatedAt), unit: "hours", duration: PAYMENT_WINDOW_HOURS },
       // Tanpa ini Midtrans mengarahkan pembeli ke alamat bawaan dashboard (example.com)
       ...(request.finishUrl && { callbacks: { finish: request.finishUrl } }),
     }),

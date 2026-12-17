@@ -28,6 +28,8 @@ export type Artwork = {
   price: number;
   weight_gram: number;
   status: ArtworkStatus;
+  held: boolean; // sedang ditahan pesanan yang belum dibayar (tampil "Pending")
+  paid: boolean; // sudah dibeli lewat pesanan yang lunas
   artist: string;
   details: ArtworkDetailItem[];
   images: string[]; // gambar utama ada di urutan pertama

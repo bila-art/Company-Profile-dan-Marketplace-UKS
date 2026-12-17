@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import Link from "next/link";
+import Icon from "@/components/ui/Icon";
 import OrderDetailView from "@/components/order/OrderDetailView";
 import { getOrderByCode } from "@/services/OrderService";
 import { syncPaymentStatus } from "@/services/PaymentService";
@@ -28,6 +30,9 @@ async function OrderDetailContent({ params }: { params: PageProps<"/akun/pesanan
 export default function OrderDetailPage({ params }: PageProps<"/akun/pesanan/[kode]">) {
   return (
     <div className="buyer-order-view">
+      <Link href="/akun/pesanan" className="button button-ghost">
+        <Icon name="left" size={18} /> Kembali ke Pesanan Saya
+      </Link>
       <h1>
         Detail <em>Pesanan</em>
       </h1>

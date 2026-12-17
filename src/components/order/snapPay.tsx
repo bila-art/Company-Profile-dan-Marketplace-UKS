@@ -29,24 +29,15 @@ export function SnapScript() {
   );
 }
 
-// Apa yang terjadi setelah popup dipakai
-type SnapHandlers = {
-  onPaid: () => void; // pembayaran langsung berhasil (kartu, e-wallet)
-  onUnfinished: () => void; // popup ditutup / gagal sebelum lunas (termasuk nomor VA sudah dibuat)
-};
-
 // Minta Snap token ke server, lalu buka popup Midtrans.
+// onFinished dijalankan setelah popup selesai dipakai (lunas, gagal, atau ditutup).
 // Mengembalikan pesan error bila popup tidak bisa dibuka, atau null bila berhasil dibuka.
-export async function openSnapPayment(
-  orderCode: string,
-  method: string | undefined,
-  handlers: SnapHandlers
-): Promise<string | null> {
+export async function openSnapPayment(orderCode: string, onFinished: () => void): Promise<string | null> {
   // 1) Minta token. Server memastikan pesanan ini milik pembeli yang login
   const response = await fetch("/api/payments/create", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ orderCode, method }),
+    body: JSON.stringify({ orderCode }),
   }).catch(() => null);
   const result = response ? await response.json().catch(() => null) : null;
 
@@ -55,10 +46,10 @@ export async function openSnapPayment(
 
   // 2) Buka popup. Apa pun hasilnya, status resmi tetap dari webhook di server
   window.snap.pay(result.token, {
-    onSuccess: handlers.onPaid,
+    onSuccess: onFinished,
     onPending: () => {}, // nomor VA / kode bayar sedang tampil: biarkan popup terbuka supaya bisa disalin
-    onError: handlers.onUnfinished,
-    onClose: handlers.onUnfinished,
+    onError: onFinished,
+    onClose: onFinished,
   });
   return null;
 }

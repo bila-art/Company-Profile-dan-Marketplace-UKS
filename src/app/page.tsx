@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import SectionTitle from "@/components/ui/SectionTitle";
 import Icon from "@/components/ui/Icon";
 import { ButtonLink } from "@/components/ui/Button";
@@ -16,12 +17,16 @@ const VALUES = [
   { icon: "shield", title: "Sertifikat Keaslian", text: "Karya tertentu dilengkapi sertifikat keaslian dari UKS." },
 ];
 
+// Dipisah supaya bagian lain Beranda tetap tampil selagi status karya dicek
+async function FeaturedArtworks() {
+  return <FeaturedCarousel artworks={await getFeaturedArtworks(3)} />;
+}
+
 // Halaman Beranda (Server Component: data diambil di server sebelum dikirim ke browser)
 export default async function HomePage() {
   // Ambil data dari Supabase lewat service
   const profile = await getOrgProfile();
   const upcomingActivities = await getUpcomingActivities(3);
-  const featuredArtworks = await getFeaturedArtworks(3);
 
   const whatsappLink = toWhatsAppLink(profile.phone);
   const instagramLink = toInstagramLink(profile.instagram);
@@ -77,7 +82,9 @@ export default async function HomePage() {
           Koleksi
         </SectionTitle>
         <p className="section-intro">Karya terbaru dari teman-teman UKS.</p>
-        <FeaturedCarousel artworks={featuredArtworks} />
+        <Suspense fallback={<p className="section-intro">Memuat karya...</p>}>
+          <FeaturedArtworks />
+        </Suspense>
         <ButtonLink href="/koleksi" variant="outline" icon="arrow">
           Lihat Semua Koleksi
         </ButtonLink>

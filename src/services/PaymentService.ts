@@ -14,7 +14,6 @@ import {
   hasMidtransKey,
   isValidSignature,
 } from "@/gateways/MidtransGateway";
-import { getEnabledPayments } from "@/lib/paymentMethods";
 import { hasSecretKey } from "@/lib/supabase/admin";
 import type { UserProfile } from "@/lib/types/auth";
 import type { OrderStatus } from "@/lib/types/order";
@@ -38,13 +37,9 @@ export function isPaymentExpired(createdAt: string): boolean {
 }
 
 // ---------------------------------------------------------
-// 1) Tombol "Bayar": minta Snap token (methodId = pilihan metode di checkout, boleh kosong)
+// 1) Tombol "Bayar": minta Snap token (metode & bank dipilih pembeli di popup Midtrans)
 // ---------------------------------------------------------
-export async function createPayment(
-  user: UserProfile,
-  orderCode: string,
-  methodId?: string
-): Promise<CreatePaymentResult> {
+export async function createPayment(user: UserProfile, orderCode: string): Promise<CreatePaymentResult> {
   const fail = (error: string): CreatePaymentResult => ({ token: null, error });
 
   if (!hasMidtransKey() || !hasSecretKey()) return fail("Pembayaran belum bisa dipakai karena kunci Midtrans belum diisi.");
@@ -91,7 +86,7 @@ export async function createPayment(
       grossAmount,
       items,
       customer: { name: order.recipient_name, email: user.email, phone: order.phone },
-      enabledPayments: getEnabledPayments(methodId),
+      orderCreatedAt: order.created_at,
       finishUrl: `${process.env.NEXT_PUBLIC_SITE_URL ?? ""}/akun/pesanan/hasil?kode=${order.order_code}`,
     });
   } catch (err) {

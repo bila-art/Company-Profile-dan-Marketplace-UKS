@@ -32,7 +32,7 @@ export type SnapRequest = {
   grossAmount: number; // rupiah bulat
   items: { id: string; name: string; price: number }[];
   customer: { name: string; email: string; phone: string };
-  enabledPayments?: string[]; // batasi metode bayar di popup (kosong = semua)
+  orderCreatedAt: string; // awal hitungan batas waktu bayar
   finishUrl?: string; // halaman tujuan setelah pembayaran selesai (alamat lengkap)
 };
 

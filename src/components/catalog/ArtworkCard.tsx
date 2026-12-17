@@ -17,7 +17,9 @@ export default function ArtworkCard({ artwork, basePath }: ArtworkCardProps) {
     <article className="product-card">
       <Link href={href} className="product-image">
         <img src={artwork.images[0]} alt={artwork.title} />
-        <span className={`status ${sold ? "sold" : "available"}`}>{sold ? "Terjual" : "Tersedia"}</span>
+        <span className={`status ${sold ? "sold" : artwork.held ? "limited" : "available"}`}>
+          {sold ? "Terjual" : artwork.held ? "Pending" : "Tersedia"}
+        </span>
       </Link>
       <div className="product-info">
         <span>{artwork.category}</span>

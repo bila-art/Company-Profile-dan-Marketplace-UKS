@@ -16,10 +16,8 @@ export default function PayButton({ orderCode }: { orderCode: string }) {
     setLoading(true);
     setError("");
 
-    const message = await openSnapPayment(orderCode, undefined, {
-      onPaid: () => router.push(`/akun/pesanan/hasil?kode=${orderCode}`), // halaman terima kasih
-      onUnfinished: () => router.push(`/akun/pesanan/${orderCode}`), // belum lunas: lihat detail pesanan
-    });
+    // Halaman hasil menampilkan "terima kasih" atau "menunggu pembayaran" sesuai status pesanan
+    const message = await openSnapPayment(orderCode, () => router.push(`/akun/pesanan/hasil?kode=${orderCode}`));
 
     setLoading(false);
     if (message) {

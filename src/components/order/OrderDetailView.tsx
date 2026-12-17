@@ -82,12 +82,6 @@ export default function OrderDetailView({ order }: { order: OrderDetail }) {
 
   return (
     <div className="order-detail-panel">
-      <div className="order-detail-top">
-        <ButtonLink href="/akun/pesanan" variant="ghost">
-          Kembali ke Pesanan Saya
-        </ButtonLink>
-      </div>
-
       <div className="order-detail-identity">
         <div>
           <span>NOMOR PESANAN</span>

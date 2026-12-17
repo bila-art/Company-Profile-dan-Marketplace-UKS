@@ -14,8 +14,8 @@ export default function CartView({ items }: { items: CartItem[] }) {
   // Yang disimpan adalah item yang TIDAK dicentang, jadi item baru otomatis tercentang
   const [unchecked, setUnchecked] = useState<string[]>([]);
 
-  // Karya yang sudah terjual tidak bisa dipilih
-  const available = items.filter((item) => item.artwork.status === "AVAILABLE");
+  // Karya yang sudah terjual atau sedang pending tidak bisa dipilih
+  const available = items.filter((item) => item.artwork.status === "AVAILABLE" && !item.artwork.held);
   const selected = available.filter((item) => !unchecked.includes(item.id));
   const subtotal = selected.reduce((total, item) => total + item.artwork.price, 0);
   const allSelected = available.length > 0 && selected.length === available.length;
@@ -55,6 +55,7 @@ export default function CartView({ items }: { items: CartItem[] }) {
 
         {items.map(({ id, artwork }) => {
           const sold = artwork.status === "SOLD";
+          const locked = sold || artwork.held;
           const size = artwork.details.find((detail) => detail.label === "Ukuran")?.value;
 
           return (
@@ -62,8 +63,8 @@ export default function CartView({ items }: { items: CartItem[] }) {
               <label className="cart-choice" aria-label={`Pilih ${artwork.title}`}>
                 <input
                   type="checkbox"
-                  checked={!sold && !unchecked.includes(id)}
-                  disabled={sold}
+                  checked={!locked && !unchecked.includes(id)}
+                  disabled={locked}
                   onChange={() => toggle(id)}
                 />
               </label>
@@ -73,7 +74,7 @@ export default function CartView({ items }: { items: CartItem[] }) {
                   <span>{artwork.artist}</span>
                   <h3>{artwork.title}</h3>
                   <p>{size ? `${artwork.category} · ${size}` : artwork.category}</p>
-                  <strong>{sold ? "Sudah terjual" : formatRupiah(artwork.price)}</strong>
+                  <strong>{sold ? "Sudah terjual" : artwork.held ? "Pending: menunggu pembayaran" : formatRupiah(artwork.price)}</strong>
                 </div>
               </Link>
               <form action={removeFromCartAction.bind(null, id)}>

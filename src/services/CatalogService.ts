@@ -1,5 +1,7 @@
-import { cacheLife, cacheTag } from "next/cache";
-import { fetchArtworkById, fetchArtworks } from "@/gateways/SupabaseGateway";
+import { cacheLife, cacheTag, io } from "next/cache";
+import { PAYMENT_WINDOW_HOURS } from "@/gateways/MidtransGateway";
+import { fetchArtworkById, fetchArtworks, fetchHeldArtworkIds, fetchPaidArtworkIds } from "@/gateways/SupabaseGateway";
+import { hasSecretKey } from "@/lib/supabase/admin";
 import type { Artwork, ArtworkDetailItem, ArtworkRow } from "@/lib/types/artwork";
 
 // =========================================================
@@ -51,27 +53,51 @@ export function toArtwork(row: ArtworkRow): Artwork {
     price: Number(row.price),
     weight_gram: row.weight_gram,
     status: row.status,
+    held: false, // diisi withOrderStatus()
+    paid: false,
     artist: details.find((item) => item.label === "Pembuat")?.value ?? "Anggota UKS",
     details: details.filter((item) => item.label !== "Pembuat"),
     images: images.length > 0 ? images : [DEFAULT_IMAGE],
   };
 }
 
-// Karya untuk halaman Koleksi (hasil query disimpan beberapa menit).
-// Hanya karya berstatus AVAILABLE yang tampil: karya yang diarsipkan Admin (status SOLD)
-// atau sudah terjual tidak dipajang lagi. Karya yang dihapus otomatis tidak ada di database.
-// Halaman detail (getArtworkById) tidak difilter, supaya pembeli tetap bisa membuka karya yang sudah dibelinya.
-export async function getArtworks(): Promise<Artwork[]> {
+// Tambahkan status terbaru dari tabel pesanan. Sengaja TANPA cache, supaya karya yang baru
+// dipesan / dibayar / dibatalkan langsung berubah labelnya.
+// - Ada di pesanan lunas          -> paid, status SOLD
+// - Ada di pesanan menunggu bayar -> held. Batal atau lewat batas waktu bayar = terbuka lagi
+export async function withOrderStatus(artworks: Artwork[]): Promise<Artwork[]> {
+  if (artworks.length === 0 || !hasSecretKey()) return artworks;
+  await io(); // dijalankan saat ada request, bukan saat prerender
+
+  const ids = artworks.map((artwork) => artwork.id);
+  const since = new Date(Date.now() - PAYMENT_WINDOW_HOURS * 60 * 60 * 1000).toISOString();
+  const [heldIds, paidIds] = await Promise.all([fetchHeldArtworkIds(ids, since), fetchPaidArtworkIds(ids)]);
+
+  return artworks.map((artwork) => {
+    const paid = paidIds.includes(artwork.id);
+    const status = paid ? "SOLD" : artwork.status;
+    return { ...artwork, paid, status, held: status === "AVAILABLE" && heldIds.includes(artwork.id) };
+  });
+}
+
+// Data karyanya sendiri (judul, harga, foto) disimpan beberapa menit
+async function getCachedArtworks(): Promise<Artwork[]> {
   "use cache";
   cacheLife("minutes");
   cacheTag("artworks"); // Admin memanggil updateTag("artworks") supaya katalog langsung berubah
 
   const rows = await fetchArtworks();
-  return rows.map(toArtwork).filter((artwork) => artwork.status === "AVAILABLE");
+  return rows.map(toArtwork);
 }
 
-// Satu karya untuk halaman detail
-export async function getArtworkById(id: string): Promise<Artwork | null> {
+// Karya untuk halaman Koleksi: yang masih tersedia / pending, ditambah yang sudah terjual.
+// Status SOLD tanpa pesanan lunas = diarsipkan Admin, jadi tidak dipajang.
+export async function getArtworks(): Promise<Artwork[]> {
+  const artworks = await withOrderStatus(await getCachedArtworks());
+  return artworks.filter((artwork) => artwork.status === "AVAILABLE" || artwork.paid);
+}
+
+async function getCachedArtwork(id: string): Promise<Artwork | null> {
   "use cache";
   cacheLife("minutes");
   cacheTag("artworks");
@@ -80,15 +106,21 @@ export async function getArtworkById(id: string): Promise<Artwork | null> {
   return row ? toArtwork(row) : null;
 }
 
+// Satu karya untuk halaman detail. Tidak difilter, supaya pembeli tetap bisa membuka karyanya
+export async function getArtworkById(id: string): Promise<Artwork | null> {
+  const artwork = await getCachedArtwork(id);
+  return artwork ? (await withOrderStatus([artwork]))[0] : null;
+}
+
 // Tanpa cache: dipakai checkout, karena status karya harus yang paling baru.
 // Id yang sama hanya dihitung sekali, id yang tidak ditemukan dilewati.
 export async function getLatestArtworks(ids: string[]): Promise<Artwork[]> {
   const rows = await Promise.all([...new Set(ids)].map((id) => fetchArtworkById(id)));
-  return rows.flatMap((row) => (row ? [toArtwork(row)] : []));
+  return withOrderStatus(rows.flatMap((row) => (row ? [toArtwork(row)] : [])));
 }
 
 // Karya terbaru yang masih tersedia, untuk "Koleksi Pilihan" di Beranda
 export async function getFeaturedArtworks(limit: number): Promise<Artwork[]> {
   const artworks = await getArtworks();
-  return artworks.filter((artwork) => artwork.status === "AVAILABLE").slice(0, limit);
+  return artworks.filter((artwork) => artwork.status === "AVAILABLE" && !artwork.held).slice(0, limit);
 }

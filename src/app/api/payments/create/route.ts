@@ -3,7 +3,7 @@ import { getCurrentUser } from "@/services/AuthService";
 import { createPayment } from "@/services/PaymentService";
 
 // POST /api/payments/create
-// Dipanggil tombol "Bayar". Isi: { orderCode: "UKS-20261214-ABC123", method: "qris" (opsional) }
+// Dipanggil tombol "Bayar". Isi: { orderCode: "UKS-20261214-ABC123" }
 // Jawaban: { token } bila berhasil, atau { error } bila gagal
 export async function POST(request: Request) {
   // Hanya pembeli yang sudah login
@@ -16,9 +16,7 @@ export async function POST(request: Request) {
   const orderCode = typeof body?.orderCode === "string" ? body.orderCode : "";
   if (!orderCode) return NextResponse.json({ error: "Kode pesanan kosong." }, { status: 400 });
 
-  const method = typeof body?.method === "string" ? body.method : undefined;
-
-  const result = await createPayment(user, orderCode, method);
+  const result = await createPayment(user, orderCode);
   if (result.error !== null) return NextResponse.json({ error: result.error }, { status: 400 });
 
   return NextResponse.json({ token: result.token });

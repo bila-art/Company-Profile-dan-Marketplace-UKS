@@ -16,7 +16,7 @@ const STATES = {
   success: {
     eyebrow: "PEMBAYARAN BERHASIL",
     title: "Terima kasih, pesananmu",
-    em: "segera dikirim",
+    em: "segera diproses",
     text: "Pembayaranmu sudah kami terima. Pesananmu segera dikemas dan diserahkan ke kurir maks. 2 hari kerja. Kalau karyanya sedang dipamerkan, pengiriman ditunda sampai pameran selesai.",
   },
   pending: {

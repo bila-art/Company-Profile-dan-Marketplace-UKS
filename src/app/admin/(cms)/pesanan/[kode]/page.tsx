@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import Icon from "@/components/ui/Icon";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import AdminOrderDetailView from "@/components/admin/AdminOrderDetailView";
@@ -18,6 +20,9 @@ async function OrderDetailContent({ params }: { params: Promise<{ kode: string }
 export default function AdminOrderDetailPage({ params }: PageProps<"/admin/pesanan/[kode]">) {
   return (
     <>
+      <Link href="/admin/pesanan" className="cms-link cms-back">
+        <Icon name="left" size={15} /> Kembali ke daftar pesanan
+      </Link>
       <div className="ac-page-head">
         <div>
           <h2>

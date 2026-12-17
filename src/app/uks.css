@@ -9374,7 +9374,7 @@ textarea,
 }
 
 .ac-topbar {
-  background: rgba(251, 250, 247, 0.96);
+  background: #fbfaf7; /* solid: isi halaman tidak tembus saat di-scroll */
   border-bottom-color: #dde4eb;
 }
 
