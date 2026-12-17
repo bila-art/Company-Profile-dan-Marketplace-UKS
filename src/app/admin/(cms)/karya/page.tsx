@@ -10,8 +10,8 @@ export const metadata: Metadata = { title: "Kelola Karya" };
 async function ArtworkListContent() {
   await requireAdminPage();
   const all = await getAdminArtworks();
-  // Karya aktif = AVAILABLE, arsip = SOLD
-  const active = all.filter((artwork) => artwork.status === "AVAILABLE");
+  // Karya aktif = belum diarsipkan (apa pun status transaksinya)
+  const active = all.filter((artwork) => !artwork.isArchived);
   const archivedCount = all.length - active.length;
   return (
     <ArtworkList

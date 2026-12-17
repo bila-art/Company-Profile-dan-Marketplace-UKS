@@ -91,6 +91,7 @@ export async function getArtworkForEdit(id: string): Promise<AdminArtworkEdit | 
       .sort((a, b) => Number(b.is_primary) - Number(a.is_primary) || a.sort_order - b.sort_order)
       .map((image) => ({ id: image.id, url: image.image_url, isPrimary: image.is_primary })),
     hasOrders: ordered.length > 0,
+    isArchived: row.is_archived === true,
   };
 }
 
@@ -169,8 +170,9 @@ export async function getDashboardSummary(): Promise<DashboardSummary | null> {
     revenueGrowth: revenueLastMonth > 0 ? ((revenueThisMonth - revenueLastMonth) / revenueLastMonth) * 100 : null,
     totalOrders: counted.length,
     ordersThisMonth: counted.filter((order) => monthKey(toWib(order.created_at)) === thisMonth).length,
-    totalArtworks: statuses.length,
-    availableArtworks: statuses.filter((status) => status === "AVAILABLE").length,
+    // Karya yang diarsipkan tidak dihitung
+    totalArtworks: statuses.filter((row) => !row.is_archived).length,
+    availableArtworks: statuses.filter((row) => !row.is_archived && row.status === "AVAILABLE").length,
     paidOrders: orders.filter((order) => order.status === "PAID").length,
     awaitingProcess: orders.filter((order) => ["PAID", "PROCESSING"].includes(order.status)).slice(0, 5).map(toItem),
     recentOrders: orders.slice(0, 5).map(toItem),
@@ -341,7 +343,7 @@ export async function saveArtwork(input: SaveArtworkInput): Promise<AdminActionR
 // Hapus karya
 // ---------------------------------------------------------
 // Karya yang sudah ada di order_items TIDAK dihapus permanen supaya riwayat pesanan utuh.
-// Karya seperti itu diarsipkan: statusnya diubah menjadi SOLD (tampil "Terjual", tidak bisa dibeli).
+// Karya seperti itu diarsipkan (is_archived = true): hilang dari katalog dan tidak bisa dibeli.
 export async function deleteArtwork(id: string): Promise<AdminActionResult> {
   if (!(await getAdminUser())) return { error: DENIED };
 
@@ -354,8 +356,8 @@ export async function deleteArtwork(id: string): Promise<AdminActionResult> {
     if ((await fetchHeldArtworkIds([id], since)).length > 0) {
       return { error: "Karya ini masih ditahan pesanan yang menunggu pembayaran. Tunggu sampai pesanannya selesai." };
     }
-    if (!(await updateArtwork(id, { status: "SOLD" }))) return { error: "Gagal mengarsipkan karya." };
-    return { error: null, message: "Karya sudah pernah dipesan, jadi diarsipkan (status Terjual) dan riwayat pesanan tetap utuh." };
+    if (!(await updateArtwork(id, { is_archived: true }))) return { error: "Gagal mengarsipkan karya." };
+    return { error: null, message: "Karya sudah pernah dipesan, jadi dipindahkan ke Arsip Karya dan riwayat pesanan tetap utuh." };
   }
 
   const images = await fetchArtworkImageRows(id);
@@ -367,25 +369,18 @@ export async function deleteArtwork(id: string): Promise<AdminActionResult> {
 // ---------------------------------------------------------
 // Arsip karya
 // ---------------------------------------------------------
-// Tabel artworks tidak punya kolom "arsip", jadi arsip = status SOLD.
-// Arsipkan: AVAILABLE -> SOLD. Aktifkan kembali: SOLD -> AVAILABLE.
+// Arsip memakai kolom is_archived yang TERPISAH dari status transaksi (AVAILABLE / SOLD).
+// Jadi karya terjual yang diarsipkan lalu diaktifkan lagi tetap berstatus SOLD.
+// Karya apa pun (Tersedia, Pending, Terjual) boleh diarsipkan.
+// Pesanan yang sudah dibuat sebelum diarsipkan tetap boleh dibayar, hanya pesanan baru yang ditolak.
 export async function setArtworkArchived(id: string, archived: boolean): Promise<AdminActionResult> {
   if (!(await getAdminUser())) return { error: DENIED };
 
   const row = await fetchArtworkById(id);
   if (!row) return { error: "Karya tidak ditemukan." };
 
-  if (archived) {
-    // Karya yang sedang ditahan pesanan menunggu bayar tidak boleh diarsipkan dulu
-    const since = new Date(Date.now() - PAYMENT_WINDOW_HOURS * 60 * 60 * 1000).toISOString();
-    if ((await fetchHeldArtworkIds([id], since)).length > 0) {
-      return { error: "Karya ini sedang ditahan pesanan yang menunggu pembayaran, jadi belum bisa diarsipkan." };
-    }
-  } else if ((await fetchPaidArtworkIds([id])).length > 0) {
-    return { error: "Karya ini sudah terjual lewat pesanan yang lunas, jadi tidak bisa diaktifkan kembali." };
-  }
-
-  if (!(await updateArtwork(id, { status: archived ? "SOLD" : "AVAILABLE" }))) {
+  // Kolom status sengaja tidak disentuh
+  if (!(await updateArtwork(id, { is_archived: archived }))) {
     return { error: "Gagal mengubah status karya. Coba lagi, ya." };
   }
   return { error: null, message: archived ? "Karya dipindahkan ke Arsip Karya." : "Karya diaktifkan kembali." };

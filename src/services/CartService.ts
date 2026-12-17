@@ -12,7 +12,7 @@ import { getLatestArtworks, toArtwork, withOrderStatus } from "./CatalogService"
 // CartService: aturan keranjang belanja.
 // - Setiap pembeli punya 1 keranjang.
 // - Karya hanya 1 unit, jadi tidak ada jumlah dan tidak boleh dobel.
-// - Karya yang sudah terjual atau sedang pending tidak bisa dimasukkan.
+// - Karya yang sudah terjual, sedang pending, atau diarsipkan tidak bisa dimasukkan.
 // Data keranjang tidak di-cache karena berbeda untuk tiap pembeli.
 // =========================================================
 
@@ -39,6 +39,7 @@ export async function addToCart(userId: string, artworkId: string): Promise<stri
   // Status dicek langsung ke database, siapa tahu karyanya baru saja terjual
   const [artwork] = await getLatestArtworks([artworkId]);
   if (!artwork) return "Karya tidak ditemukan.";
+  if (artwork.isArchived) return "Karya ini sudah tidak tersedia."; // diarsipkan Admin
   if (artwork.status !== "AVAILABLE") return "Yah, karya ini sudah terjual.";
   if (artwork.held) return "Karya ini sedang menunggu pembayaran dari sebuah pesanan.";
 

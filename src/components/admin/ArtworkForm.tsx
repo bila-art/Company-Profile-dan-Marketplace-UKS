@@ -215,7 +215,8 @@ export default function ArtworkForm({ initial }: { initial?: AdminArtworkEdit })
       });
       if (result.error) return setError(result.error);
 
-      router.push(values.status === "SOLD" ? "/admin/karya/arsip" : "/admin/karya"); // karya terjual masuk tab arsip
+      // Status Terjual tidak memindahkan karya ke arsip; kembali ke tab asalnya
+      router.push(initial?.isArchived ? "/admin/karya/arsip" : "/admin/karya");
     } catch {
       setError("Terjadi kesalahan. Periksa koneksi internetmu, lalu coba lagi.");
     } finally {
@@ -449,7 +450,7 @@ export default function ArtworkForm({ initial }: { initial?: AdminArtworkEdit })
         {initial?.hasOrders && (
           <div className="ac-alert locked">
             <strong>Karya ini sudah pernah dipesan.</strong>
-            <span>Karya seperti ini tidak dihapus permanen, hanya diarsipkan lewat status Terjual.</span>
+            <span>Karya seperti ini tidak dihapus permanen, hanya dipindahkan ke Arsip Karya.</span>
           </div>
         )}
         {error && (

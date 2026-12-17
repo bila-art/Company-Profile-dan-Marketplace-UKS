@@ -14,8 +14,10 @@ export default function CartView({ items }: { items: CartItem[] }) {
   // Yang disimpan adalah item yang TIDAK dicentang, jadi item baru otomatis tercentang
   const [unchecked, setUnchecked] = useState<string[]>([]);
 
-  // Karya yang sudah terjual atau sedang pending tidak bisa dipilih
-  const available = items.filter((item) => item.artwork.status === "AVAILABLE" && !item.artwork.held);
+  // Karya yang sudah terjual, sedang pending, atau diarsipkan tidak bisa dipilih
+  const available = items.filter(
+    (item) => item.artwork.status === "AVAILABLE" && !item.artwork.held && !item.artwork.isArchived
+  );
   const selected = available.filter((item) => !unchecked.includes(item.id));
   const subtotal = selected.reduce((total, item) => total + item.artwork.price, 0);
   const allSelected = available.length > 0 && selected.length === available.length;
@@ -55,7 +57,8 @@ export default function CartView({ items }: { items: CartItem[] }) {
 
         {items.map(({ id, artwork }) => {
           const sold = artwork.status === "SOLD";
-          const locked = sold || artwork.held;
+          const archived = artwork.isArchived; // diarsipkan Admin sesudah masuk keranjang
+          const locked = sold || artwork.held || archived;
           const size = artwork.details.find((detail) => detail.label === "Ukuran")?.value;
 
           return (
@@ -68,13 +71,27 @@ export default function CartView({ items }: { items: CartItem[] }) {
                   onChange={() => toggle(id)}
                 />
               </label>
-              <Link href={`/akun/koleksi/${artwork.id}`} className="cart-artwork-link">
+              {/* Karya yang diarsipkan tidak punya halaman detail lagi, jadi tidak dijadikan tautan */}
+              <Link
+                href={archived ? "#" : `/akun/koleksi/${artwork.id}?from=keranjang`}
+                className="cart-artwork-link"
+                aria-disabled={archived}
+                onClick={archived ? (event) => event.preventDefault() : undefined}
+              >
                 <img src={artwork.images[0]} alt="" />
                 <div>
                   <span>{artwork.artist}</span>
                   <h3>{artwork.title}</h3>
                   <p>{size ? `${artwork.category} · ${size}` : artwork.category}</p>
-                  <strong>{sold ? "Sudah terjual" : artwork.held ? "Pending: menunggu pembayaran" : formatRupiah(artwork.price)}</strong>
+                  <strong>
+                    {archived
+                      ? "Tidak tersedia"
+                      : sold
+                        ? "Sudah terjual"
+                        : artwork.held
+                          ? "Pending: menunggu pembayaran"
+                          : formatRupiah(artwork.price)}
+                  </strong>
                 </div>
               </Link>
               <form action={removeFromCartAction.bind(null, id)}>

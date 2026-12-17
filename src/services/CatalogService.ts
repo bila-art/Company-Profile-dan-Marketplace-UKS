@@ -55,6 +55,7 @@ export function toArtwork(row: ArtworkRow): Artwork {
     status: row.status,
     held: false, // diisi withOrderStatus()
     paid: false,
+    isArchived: row.is_archived === true,
     artist: details.find((item) => item.label === "Pembuat")?.value ?? "Anggota UKS",
     details: details.filter((item) => item.label !== "Pembuat"),
     images: images.length > 0 ? images : [DEFAULT_IMAGE],
@@ -90,11 +91,12 @@ async function getCachedArtworks(): Promise<Artwork[]> {
   return rows.map(toArtwork);
 }
 
-// Karya untuk halaman Koleksi: yang masih tersedia / pending, ditambah yang sudah terjual.
-// Status SOLD tanpa pesanan lunas = diarsipkan Admin, jadi tidak dipajang.
+// Karya untuk halaman Koleksi: semua karya yang AKTIF (tidak diarsipkan Admin).
+// Karya aktif tetap tampil apa pun status transaksinya (Tersedia, Pending, atau Terjual),
+// hanya badge-nya yang berbeda. Karya yang diarsipkan tidak dipajang sama sekali.
 export async function getArtworks(): Promise<Artwork[]> {
   const artworks = await withOrderStatus(await getCachedArtworks());
-  return artworks.filter((artwork) => artwork.status === "AVAILABLE" || artwork.paid);
+  return artworks.filter((artwork) => !artwork.isArchived);
 }
 
 async function getCachedArtwork(id: string): Promise<Artwork | null> {
@@ -106,10 +108,12 @@ async function getCachedArtwork(id: string): Promise<Artwork | null> {
   return row ? toArtwork(row) : null;
 }
 
-// Satu karya untuk halaman detail. Tidak difilter, supaya pembeli tetap bisa membuka karyanya
+// Satu karya untuk halaman detail dan sertifikat. Karya yang diarsipkan dianggap tidak ada (404),
+// supaya tidak bisa dibuka lewat alamat langsung. Karya terjual tetap bisa dibuka.
 export async function getArtworkById(id: string): Promise<Artwork | null> {
   const artwork = await getCachedArtwork(id);
-  return artwork ? (await withOrderStatus([artwork]))[0] : null;
+  if (!artwork || artwork.isArchived) return null;
+  return (await withOrderStatus([artwork]))[0];
 }
 
 // Tanpa cache: dipakai checkout, karena status karya harus yang paling baru.

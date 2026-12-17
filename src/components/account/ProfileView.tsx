@@ -1,5 +1,6 @@
 import type { UserProfile } from "@/lib/types/auth";
 import Avatar from "./Avatar";
+import ProfileEditForm from "./ProfileEditForm";
 
 // Isi tab Profil Saya
 export default function ProfileView({ user }: { user: UserProfile }) {
@@ -10,19 +11,13 @@ export default function ProfileView({ user }: { user: UserProfile }) {
       <h1>
         Profil <em>Saya</em>
       </h1>
-      <Avatar name={name} url={user.avatar_url} />
-      {/* Data berasal dari akun Google, jadi hanya bisa dibaca */}
-      <div className="profile-form form-grid" style={{ margin: "24px 0" }}>
-        <label>
-          Nama Lengkap
-          <input value={name} readOnly />
-        </label>
-        <label>
-          Email
-          <input value={user.email} readOnly />
-        </label>
+      <div className="profile-card">
+        <Avatar name={name} url={user.avatar_url} />
+        <h2>{name}</h2>
+        <span>{user.email}</span>
       </div>
-      <p style={{ color: "var(--muted)" }}>Keranjang dan riwayat pesananmu segera hadir di sini.</p>
+      {/* Tombol Edit Profil dan formnya ada di komponen client, karena punya state */}
+      <ProfileEditForm fullName={user.full_name ?? ""} email={user.email} />
     </>
   );
 }

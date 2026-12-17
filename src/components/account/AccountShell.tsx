@@ -12,7 +12,7 @@ export default function AccountShell({ user, children }: { user: UserProfile; ch
 
   return (
     <main className="account-page">
-      <AccountMobileMenu name={name} email={user.email} />
+      <AccountMobileMenu name={name} email={user.email} avatarUrl={user.avatar_url} />
 
       {/* Menu samping (tampil di layar lebar) */}
       <aside>

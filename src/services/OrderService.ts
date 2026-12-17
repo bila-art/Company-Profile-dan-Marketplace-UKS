@@ -47,6 +47,10 @@ export async function createOrder(userId: string, input: NewOrderInput): Promise
   const ids = [...new Set(input.artworkIds)];
   const artworks = await getLatestArtworks(ids);
   if (ids.length === 0 || artworks.length !== ids.length) return fail("Ada karya yang tidak ditemukan.");
+  // Karya yang diarsipkan Admin tidak boleh dipesan (dicek di server, bukan hanya di tampilan)
+  if (artworks.some((artwork) => artwork.isArchived)) {
+    return fail("Ada karya yang sudah tidak tersedia. Muat ulang halaman, ya.");
+  }
   if (artworks.some((artwork) => artwork.status !== "AVAILABLE")) {
     return fail("Yah, ada karya yang baru saja terjual. Muat ulang halaman, ya.");
   }

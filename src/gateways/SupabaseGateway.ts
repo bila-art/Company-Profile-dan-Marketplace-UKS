@@ -4,7 +4,7 @@ import { createSupabasePublicClient } from "@/lib/supabase/public";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { ArtworkRow } from "@/lib/types/artwork";
 import { ARTWORK_BUCKET } from "@/lib/utils/artworkImages";
-import type { UserProfile } from "@/lib/types/auth";
+import type { UserProfile, UserProfileUpdate } from "@/lib/types/auth";
 import type { CartItemRow } from "@/lib/types/cart";
 import type { Activity, OrgProfile } from "@/lib/types/content";
 import type { Order, OrderDetail, OrderInsert, OrderItemInsert, OrderStatus } from "@/lib/types/order";
@@ -60,7 +60,7 @@ export async function fetchActivities(): Promise<Activity[]> {
 // ---------------------------------------------------------
 
 const ARTWORK_COLUMNS =
-  "id, title, description, category, price, weight_gram, status, artwork_images(image_url, is_primary, sort_order)";
+  "id, title, description, category, price, weight_gram, status, is_archived, artwork_images(image_url, is_primary, sort_order)";
 
 // Ambil semua karya, yang terbaru dulu
 export async function fetchArtworks(): Promise<ArtworkRow[]> {
@@ -161,6 +161,29 @@ export async function fetchUserProfile(userId: string): Promise<UserProfile | nu
 
   if (error) console.error("Gagal mengambil data users:", error.message);
   return data;
+}
+
+// Ubah nama / foto profil. Memakai client ADMIN karena pembeli tidak punya izin tulis di tabel users (RLS).
+// Pemeriksaan "yang diubah adalah milik pengguna yang login" dilakukan di AuthService.
+// Tipe UserProfileUpdate tidak punya kolom email, jadi email tidak mungkin ikut diubah.
+export async function updateUserProfileFields(userId: string, fields: UserProfileUpdate): Promise<boolean> {
+  const supabase = createSupabaseAdminClient();
+  const { error } = await supabase.from("users").update(fields).eq("id", userId);
+
+  if (error) console.error("Gagal memperbarui users:", error.message);
+  return !error;
+}
+
+// Unggah foto profil ke bucket yang sama dengan foto karya (folder avatars/), kembalikan alamat publiknya
+export async function uploadAvatarFile(path: string, bytes: ArrayBuffer, contentType: string): Promise<string | null> {
+  const supabase = createSupabaseAdminClient();
+  const { error } = await supabase.storage.from(ARTWORK_BUCKET).upload(path, bytes, { contentType, upsert: false });
+
+  if (error) {
+    console.error("Gagal mengunggah foto profil:", error.message);
+    return null;
+  }
+  return supabase.storage.from(ARTWORK_BUCKET).getPublicUrl(path).data.publicUrl;
 }
 
 // ---------------------------------------------------------
@@ -401,6 +424,7 @@ export type ArtworkWrite = {
   price: number;
   weight_gram: number;
   status: "AVAILABLE" | "SOLD";
+  is_archived?: boolean; // tidak diisi saat tambah karya baru (otomatis false)
 };
 
 export type ArtworkImageRow = { id: string; image_url: string; is_primary: boolean; sort_order: number };
@@ -631,13 +655,13 @@ export async function deleteActivityRow(id: string): Promise<boolean> {
 
 // ---------- Dashboard ----------
 
-// Jumlah karya per status
-export async function fetchArtworkStatuses(): Promise<string[]> {
+// Status dan penanda arsip semua karya (untuk menghitung jumlah di dashboard)
+export async function fetchArtworkStatuses(): Promise<{ status: string; is_archived: boolean }[]> {
   const supabase = createSupabaseAdminClient();
-  const { data, error } = await supabase.from("artworks").select("status");
+  const { data, error } = await supabase.from("artworks").select("status, is_archived");
 
   if (error) console.error("Gagal menghitung artworks:", error.message);
-  return (data ?? []).map((row) => row.status as string);
+  return (data ?? []) as { status: string; is_archived: boolean }[];
 }
 
 // Semua pesanan untuk dashboard (yang terbaru dulu). Angkanya dihitung di service.

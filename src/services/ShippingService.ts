@@ -90,7 +90,7 @@ export async function getShippingOptions(
   // Total berat karya yang masih tersedia
   const artworks = await getLatestArtworks(artworkIds);
   const weightGram = artworks
-    .filter((artwork) => artwork.status === "AVAILABLE")
+    .filter((artwork) => artwork.status === "AVAILABLE" && !artwork.isArchived)
     .reduce((total, artwork) => total + artwork.weight_gram, 0);
   if (weightGram <= 0) return fail("Tidak ada karya yang bisa dikirim.");
 

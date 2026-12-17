@@ -11,13 +11,19 @@ type ArtworkDetailProps = {
   artwork: Artwork;
   basePath: string;
   inCart?: boolean; // karya ini sudah ada di keranjang pembeli (hanya dipakai di dalam akun)
+  fromCart?: boolean; // dibuka dari Keranjang (?from=keranjang): tombol kembali ke Keranjang
 };
 
 // Tampilan detail satu karya (tata letak sesuai Figma).
 // Di layar lebar gambarnya diam, hanya keterangan di kanan yang ikut di-scroll.
-export default function ArtworkDetail({ artwork, basePath, inCart = false }: ArtworkDetailProps) {
+export default function ArtworkDetail({ artwork, basePath, inCart = false, fromCart = false }: ArtworkDetailProps) {
   const sold = artwork.status === "SOLD";
   const inAccount = basePath.startsWith("/akun");
+  // Dari Keranjang -> kembali ke Keranjang. Selain itu (Koleksi / akses langsung) -> kembali ke Koleksi
+  const backHref = fromCart ? "/akun/keranjang" : basePath;
+  const backLabel = fromCart ? "Kembali ke Keranjang" : "Kembali ke Koleksi";
+  // Halaman sertifikat membawa penanda yang sama, supaya tombol Kembali di sana tetap benar
+  const certificateHref = `${basePath}/${artwork.id}/sertifikat${fromCart ? "?from=keranjang" : ""}`;
   // Pembeli yang sedang di akunnya tetap di dalam akun saat membuka Syarat & Ketentuan
   const termsHref = inAccount ? "/akun/syarat-ketentuan" : "/syarat-ketentuan";
   const getDetail = (label: string) => artwork.details.find((item) => item.label === label)?.value;
@@ -34,10 +40,10 @@ export default function ArtworkDetail({ artwork, basePath, inCart = false }: Art
 
   return (
     <div className="detail-page">
-      {/* Kembali ke daftar koleksi (pengunjung: /koleksi, pembeli: /akun/koleksi) */}
-      <Link href={basePath} className="button button-ghost detail-back">
+      {/* Kembali ke Keranjang (bila dibuka dari sana) atau ke daftar koleksi (pengunjung: /koleksi, pembeli: /akun/koleksi) */}
+      <Link href={backHref} className="button button-ghost detail-back">
         <Icon name="left" size={18} />
-        Kembali ke Koleksi
+        {backLabel}
       </Link>
       <div className="breadcrumbs">
         <Link href={basePath}>Koleksi</Link>
@@ -75,7 +81,8 @@ export default function ArtworkDetail({ artwork, basePath, inCart = false }: Art
             </div>
           </div>
 
-          <Link href={termsHref} className="certificate">
+          {/* Membuka halaman Sertifikat Keaslian karya ini */}
+          <Link href={certificateHref} className="certificate">
             <Icon name="shield" size={30} />
             <div>
               <strong>Sertifikat keaslian: termasuk</strong>

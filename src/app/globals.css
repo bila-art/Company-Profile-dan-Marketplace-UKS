@@ -1618,3 +1618,404 @@ a.ac-profile-trigger:hover {
 .detail-actions > .add-to-cart .add-to-cart-note {
   white-space: nowrap;
 }
+
+/* Header admin: latar solid + garis bawah + bayangan tipis, dan di atas bar pencarian karya (z-index 20),
+   supaya isi halaman tidak tembus terlihat saat di-scroll */
+.cms-app .ac-topbar {
+  z-index: 40;
+  background: #fbfaf7;
+  border-bottom: 1px solid #dde4eb;
+  box-shadow: 0 2px 8px rgba(23, 38, 88, 0.06);
+}
+
+/* ===== Profil Saya: kartu profil, Edit Profil, dan posisi foto di menu samping ===== */
+/* Foto, nama, dan email di kolom menu dibuat rata tengah; tombol menu tetap rata kiri */
+.account-page > aside {
+  text-align: center;
+}
+.account-page > aside .profile-avatar {
+  margin: 0 auto;
+}
+.account-page > aside a,
+.account-page > aside button {
+  text-align: left;
+}
+.account-menu-panel {
+  text-align: center;
+}
+.account-menu-panel nav a {
+  text-align: left;
+}
+.profile-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 24px;
+  text-align: center;
+}
+.profile-card .profile-avatar {
+  width: 96px;
+  height: 96px;
+  font-size: 36px;
+  margin-bottom: 8px;
+}
+.profile-card h2 {
+  margin: 0;
+  color: var(--navy);
+}
+.profile-card span {
+  color: var(--muted);
+}
+.profile-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+.profile-success {
+  margin: 0;
+  color: #1d6b43;
+}
+.profile-edit {
+  max-width: 520px;
+  margin: 0 auto;
+}
+.profile-edit input:disabled {
+  background: var(--pale);
+  color: var(--muted);
+  cursor: not-allowed;
+}
+.profile-photo-row {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.profile-photo-row .profile-avatar {
+  width: 96px;
+  height: 96px;
+  object-fit: cover;
+}
+.profile-buttons {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+}
+.profile-error {
+  margin: 0;
+  color: #c0272d;
+}
+.profile-edit small {
+  font-weight: 400;
+  color: var(--muted);
+}
+@media (max-width: 560px) {
+  .profile-edit {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 900px) {
+  /* Menu geser HP: foto di tengah, tombol tutup di pojok kanan */
+  .account-menu-head {
+    position: relative;
+    justify-content: center;
+  }
+  .account-menu-head > button {
+    position: absolute;
+    right: 0;
+    top: 0;
+  }
+}
+
+/* ===== Sertifikat Keaslian Karya (/koleksi/[id]/sertifikat) ===== */
+.cert-page {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 28px 20px 70px;
+}
+.cert-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+/* Lembar sertifikat: putih bersih dengan bingkai ganda tipis */
+.cert-sheet {
+  background: #fff;
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+  padding: 14px;
+}
+.cert-frame {
+  border: 2px solid var(--navy);
+  outline: 1px solid var(--blue);
+  outline-offset: -7px;
+  padding: 36px 48px 28px;
+  text-align: center;
+  color: var(--navy);
+  font-family: Georgia, "Times New Roman", serif;
+}
+.cert-head img {
+  width: 72px;
+  height: auto;
+  margin: 0 auto 6px;
+  display: block;
+}
+.cert-org {
+  font-family: var(--font-jakarta), sans-serif;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.cert-slogan {
+  margin-top: 4px;
+  color: var(--blue-dark);
+  font-style: italic;
+  font-size: 14px;
+}
+.cert-title-block {
+  margin: 20px 0 14px;
+}
+.cert-sheet .cert-title {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--navy);
+}
+.cert-number {
+  margin-top: 6px;
+  font-family: var(--font-jakarta), sans-serif;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+.cert-statement {
+  max-width: 640px;
+  margin: 0 auto 18px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--ink);
+}
+.cert-body {
+  display: grid;
+  grid-template-columns: 210px 1fr;
+  gap: 32px;
+  align-items: center;
+  max-width: 800px;
+  margin: 0 auto;
+  text-align: left;
+}
+.cert-image {
+  width: 100%;
+  max-height: 210px;
+  object-fit: cover;
+  border: 1px solid var(--line);
+  padding: 5px;
+  background: #fff;
+}
+.cert-artwork-title {
+  font-size: 26px;
+  font-style: italic;
+  font-weight: 700;
+  line-height: 1.2;
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.cert-data dl {
+  margin: 0;
+  display: grid;
+  gap: 7px;
+  font-family: var(--font-jakarta), sans-serif;
+}
+.cert-data dl > div {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  gap: 10px;
+  font-size: 14px;
+}
+.cert-data dt {
+  color: var(--muted);
+}
+.cert-data dd {
+  margin: 0;
+  font-weight: 700;
+}
+.cert-signatures {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+  max-width: 800px;
+  margin: 26px auto 0;
+}
+.cert-signer-role {
+  font-family: var(--font-jakarta), sans-serif;
+  font-size: 13px;
+  color: var(--muted);
+}
+/* Slot tanda tangan: tinggi tetap, garis di bawahnya selalu tampil walau gambar belum ada */
+.cert-signature-slot {
+  height: 78px;
+  margin: 4px auto 0;
+  max-width: 220px;
+  border-bottom: 1px solid var(--navy);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.cert-signature-slot img {
+  max-height: 74px;
+  max-width: 100%;
+  object-fit: contain;
+}
+.cert-signer-name {
+  margin-top: 6px;
+  font-weight: 700;
+  font-size: 15px;
+}
+.cert-signer-title {
+  font-family: var(--font-jakarta), sans-serif;
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.4;
+}
+.cert-motto {
+  margin-top: 22px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  font-style: italic;
+  font-size: 13px;
+  color: var(--blue-dark);
+}
+@media (max-width: 760px) {
+  .cert-frame {
+    padding: 26px 18px 22px;
+  }
+  .cert-sheet .cert-title {
+    font-size: 24px;
+  }
+  .cert-body {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .cert-data dl > div {
+    grid-template-columns: 120px 1fr;
+  }
+  .cert-signatures {
+    grid-template-columns: 1fr;
+    gap: 26px;
+  }
+}
+/* Cetak / Simpan PDF: hanya lembar sertifikat yang tercetak, satu halaman A4 landscape */
+@page {
+  size: A4 landscape;
+  margin: 8mm;
+}
+@media print {
+  header.navbar,
+  .app footer,
+  .account-page > aside,
+  .account-navbar,
+  .account-mobile-menu,
+  .cert-toolbar {
+    display: none !important;
+  }
+  .account-page {
+    display: block;
+    min-height: 0;
+    padding: 0;
+  }
+  .cert-page {
+    max-width: none;
+    padding: 0;
+  }
+  .cert-sheet {
+    border: 0;
+    box-shadow: none;
+    padding: 0;
+    break-inside: avoid;
+  }
+  .cert-frame {
+    padding: 8mm 14mm 6mm;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .cert-head img {
+    width: 17mm;
+  }
+  .cert-title-block {
+    margin: 4mm 0 3mm;
+  }
+  .cert-sheet .cert-title {
+    font-size: 24pt;
+  }
+  .cert-statement {
+    margin-bottom: 4mm;
+    font-size: 10.5pt;
+  }
+  .cert-image {
+    max-height: 48mm;
+  }
+  .cert-artwork-title {
+    font-size: 18pt;
+    margin-bottom: 3mm;
+  }
+  .cert-signatures {
+    margin-top: 6mm;
+  }
+  .cert-signature-slot {
+    height: 18mm;
+  }
+  .cert-motto {
+    margin-top: 5mm;
+  }
+}
+
+/* ===== Katalog Koleksi: tata letak masonry =====
+   Memakai CSS columns (tanpa JavaScript): paling banyak 3 kolom, lebar kolom minimal 150px,
+   jadi di HP otomatis 2 kolom. Tinggi tiap kartu mengikuti rasio foto karyanya. */
+.product-grid.product-masonry {
+  display: block;
+  columns: 3 150px;
+  column-gap: 22px;
+}
+.product-grid.product-masonry .product-card {
+  display: block;
+  break-inside: avoid; /* satu kartu tidak terpotong di antara dua kolom */
+  margin-bottom: 30px;
+  padding: 0;
+  border: 0;
+}
+.product-grid.product-masonry:not(.list-view) .product-card {
+  display: block;
+  padding: 0;
+  border: 0;
+}
+/* Foto memakai tinggi aslinya (bukan tinggi tetap), jadi kartu tampak berselang-seling */
+.product-grid.product-masonry .product-image,
+.product-grid.product-masonry:not(.list-view) .product-image {
+  height: auto;
+}
+.product-grid.product-masonry .product-image > img {
+  height: auto;
+  display: block;
+  aspect-ratio: auto 3 / 4; /* ruang sementara sebelum foto selesai dimuat, setelah itu memakai rasio asli foto */
+}
+@media (max-width: 700px) {
+  .product-grid.product-masonry {
+    column-gap: 12px;
+  }
+  .product-grid.product-masonry .product-card {
+    margin-bottom: 22px;
+  }
+  .product-grid.product-masonry:not(.list-view) .product-info h3 {
+    font-size: 15px;
+  }
+}

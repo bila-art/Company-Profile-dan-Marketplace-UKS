@@ -9,7 +9,7 @@ import { paginate } from "@/lib/utils/pagination";
 import ArtworkCard from "./ArtworkCard";
 import FilterSheet from "./FilterSheet";
 
-const PER_PAGE = 9; // 3 kolom x 3 baris
+const PER_PAGE = 9; // 9 karya per halaman
 
 type ArtworkCatalogProps = {
   artworks: Artwork[];
@@ -109,7 +109,8 @@ export default function ArtworkCatalog({ artworks, basePath }: ArtworkCatalogPro
       <div ref={gridTop} className={inAccount ? "catalog-layout" : "catalog-layout section-pad"} style={{ scrollMarginTop: 190 }}>
         {shown.length > 0 ? (
           <>
-            <div className="product-grid">
+            {/* product-masonry: tinggi kartu mengikuti rasio foto karya, kolom disusun rapat (masonry) */}
+            <div className="product-grid product-masonry">
               {paged.items.map((artwork) => (
                 <ArtworkCard key={artwork.id} artwork={artwork} basePath={basePath} />
               ))}

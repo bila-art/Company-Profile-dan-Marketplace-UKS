@@ -4,11 +4,15 @@ import {
   exchangeCodeForSession,
   fetchSessionUser,
   fetchUserProfile,
+  removeStorageFiles,
   requestGoogleLoginUrl,
   signInWithPassword,
   signOut,
+  updateUserProfileFields,
+  uploadAvatarFile,
 } from "@/gateways/SupabaseGateway";
-import type { UserProfile } from "@/lib/types/auth";
+import type { UserProfile, UserProfileUpdate } from "@/lib/types/auth";
+import { AVATAR_TYPES, MAX_AVATAR_BYTES, MAX_NAME_LENGTH } from "@/lib/utils/avatar";
 
 // =========================================================
 // AuthService: aturan login.
@@ -72,6 +76,44 @@ export async function loginAdmin(email: string, password: string): Promise<strin
     await signOut();
     return "Akun ini tidak punya akses admin.";
   }
+  return null;
+}
+
+// Edit Profil pembeli. Mengembalikan pesan error, atau null bila berhasil.
+// - Siapa yang diubah selalu dari sesi login di server, bukan dari data kiriman browser.
+// - Hanya full_name dan avatar_url yang pernah disentuh. Email TIDAK PERNAH diubah:
+//   kalaupun browser mengirim field "email", fungsi ini tidak membacanya.
+export async function updateMyProfile(fullName: string, avatar: File | null): Promise<string | null> {
+  const user = await getCurrentUser();
+  if (!user) return "Kamu harus login dulu.";
+  if (user.role !== "BUYER") return "Edit profil hanya untuk akun pembeli.";
+
+  // 1) Validasi nama
+  const name = fullName.replace(/\s+/g, " ").trim(); // rapikan spasi ganda / baris baru
+  if (!name) return "Nama lengkap wajib diisi.";
+  if (name.length > MAX_NAME_LENGTH) return `Nama maksimal ${MAX_NAME_LENGTH} karakter.`;
+
+  const changes: UserProfileUpdate = { full_name: name };
+
+  // 2) Foto baru (opsional): cek jenis dan ukurannya, lalu unggah ke Storage
+  let newAvatarUrl: string | null = null;
+  if (avatar && avatar.size > 0) {
+    const ext = AVATAR_TYPES[avatar.type];
+    if (!ext) return "Foto harus berformat JPEG, PNG, atau WebP.";
+    if (avatar.size > MAX_AVATAR_BYTES) return "Ukuran foto maksimal 1 MB.";
+
+    // Folder = id pembeli, nama file diacak supaya foto lama di cache browser tidak ikut tampil
+    const path = `avatars/${user.id}/${crypto.randomUUID()}.${ext}`;
+    newAvatarUrl = await uploadAvatarFile(path, await avatar.arrayBuffer(), avatar.type);
+    if (!newAvatarUrl) return "Foto gagal diunggah. Coba lagi, ya.";
+    changes.avatar_url = newAvatarUrl;
+  }
+
+  // 3) Simpan ke tabel users
+  if (!(await updateUserProfileFields(user.id, changes))) return "Profil gagal disimpan. Coba lagi, ya.";
+
+  // 4) Foto lama (bila milik bucket kita, bukan foto Google) dihapus supaya Storage tidak menumpuk
+  if (newAvatarUrl && user.avatar_url) await removeStorageFiles([user.avatar_url]);
   return null;
 }
 

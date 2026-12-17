@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "Arsip Karya" };
 async function ArchiveContent() {
   await requireAdminPage();
   const all = await getAdminArtworks();
-  const archived = all.filter((artwork) => artwork.status === "SOLD");
+  const archived = all.filter((artwork) => artwork.isArchived);
   return (
     <ArtworkList
       artworks={archived}
@@ -28,7 +28,7 @@ export default function AdminArchivePage() {
           <h2>
             Arsip <em>Karya</em>
           </h2>
-          <p>Karya yang sudah terjual atau diarsipkan. Riwayat pesanannya tetap tersimpan.</p>
+          <p>Karya yang diarsipkan tidak tampil di katalog dan tidak bisa dibeli. Riwayat pesanannya tetap tersimpan.</p>
         </div>
       </div>
       <Suspense fallback={<p>Memuat arsip...</p>}>

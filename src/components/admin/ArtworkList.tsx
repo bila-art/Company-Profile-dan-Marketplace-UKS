@@ -25,7 +25,7 @@ function formatKg(gram: number): string {
 
 // Daftar karya berbentuk kartu. Pencarian dan filter berjalan langsung di browser
 // (jumlah karya UKS sedikit), jadi tidak perlu memuat ulang halaman.
-// archived = true: daftar Arsip Karya (status SOLD); false: Karya Aktif (status AVAILABLE).
+// archived = true: daftar Arsip Karya (is_archived); false: Karya Aktif (tampil di katalog publik).
 export default function ArtworkList({ artworks, archived, topBar }: { artworks: AdminArtwork[]; archived: boolean; topBar?: React.ReactNode }) {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("");
@@ -101,20 +101,27 @@ export default function ArtworkList({ artworks, archived, topBar }: { artworks: 
             <p>
               {artworks.length === 0
                 ? archived
-                  ? "Karya yang diarsipkan atau terjual akan muncul di sini."
+                  ? "Karya yang diarsipkan akan muncul di sini."
                   : "Klik Tambah Karya untuk memasukkan karya pertama."
                 : "Coba ubah kata kunci atau filter pencarian."}
             </p>
           </div>
         ) : (
           paged.items.map((artwork) => {
-            const sold = archived;
+            // Karya aktif bisa Tersedia / Pending / Terjual, karya arsip selalu "Diarsipkan"
+            const badge = archived
+              ? { cls: "sold", text: "Diarsipkan" }
+              : artwork.status === "SOLD"
+                ? { cls: "sold", text: "Terjual" }
+                : artwork.held
+                  ? { cls: "available", text: "Pending" }
+                  : { cls: "available", text: "Tersedia" };
             return (
               <article key={artwork.id} className="ac-artwork-card">
                 <div className="ac-artwork-cover">
                   <img src={artwork.images[0]} alt={artwork.title} />
                   <div className="ac-artwork-status">
-                    <span className={`ac-status ${sold ? "sold" : "available"}`}>{sold ? "Diarsipkan" : "Tersedia"}</span>
+                    <span className={`ac-status ${badge.cls}`}>{badge.text}</span>
                   </div>
                 </div>
                 <div className="ac-artwork-content">

@@ -6,12 +6,14 @@ import ArtworkDetail from "./ArtworkDetail";
 
 type ArtworkDetailContentProps = {
   params: Promise<{ id: string }>; // id diambil dari alamat, contoh /koleksi/abc-123
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>; // ?from=keranjang
   basePath: string;
 };
 
 // Ambil karya sesuai id, lalu tampilkan. Dipakai halaman detail pengunjung dan pembeli.
-export default async function ArtworkDetailContent({ params, basePath }: ArtworkDetailContentProps) {
+export default async function ArtworkDetailContent({ params, searchParams, basePath }: ArtworkDetailContentProps) {
   const { id } = await params;
+  const { from } = await searchParams;
   const artwork = await getArtworkById(id);
   if (!artwork) notFound(); // karya tidak ada -> halaman 404
 
@@ -22,5 +24,8 @@ export default async function ArtworkDetailContent({ params, basePath }: Artwork
     if (user) inCart = (await getCartArtworkIds(user.id)).includes(artwork.id);
   }
 
-  return <ArtworkDetail artwork={artwork} basePath={basePath} inCart={inCart} />;
+  // Penanda dari halaman Keranjang. Hanya berlaku di dalam akun pembeli
+  const fromCart = from === "keranjang" && basePath.startsWith("/akun");
+
+  return <ArtworkDetail artwork={artwork} basePath={basePath} inCart={inCart} fromCart={fromCart} />;
 }

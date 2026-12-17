@@ -14,6 +14,7 @@ export type ArtworkRow = {
   price: number;
   weight_gram: number;
   status: ArtworkStatus;
+  is_archived: boolean; // true = diarsipkan Admin (disembunyikan dari publik)
   artwork_images: { image_url: string; is_primary: boolean; sort_order: number }[];
 };
 
@@ -30,6 +31,7 @@ export type Artwork = {
   status: ArtworkStatus;
   held: boolean; // sedang ditahan pesanan yang belum dibayar (tampil "Pending")
   paid: boolean; // sudah dibeli lewat pesanan yang lunas
+  isArchived: boolean; // diarsipkan Admin: tidak tampil di katalog dan tidak bisa dibeli
   artist: string;
   details: ArtworkDetailItem[];
   images: string[]; // gambar utama ada di urutan pertama
@@ -80,6 +82,7 @@ export type AdminArtworkEdit = {
   values: ArtworkFormValues;
   images: AdminImage[];
   hasOrders: boolean;
+  isArchived: boolean; // karya sedang ada di Arsip Karya
 };
 
 // Hasil aksi Admin: error berisi pesan, atau null bila berhasil

@@ -38,8 +38,8 @@ export default function CheckoutView({ artworks, buyerName, provinces }: Checkou
   const [, startTransition] = useTransition();
   const [saving, startSaving] = useTransition(); // true selama pesanan disimpan
 
-  // Karya yang sudah terjual atau sedang pending tidak ikut dibayar
-  const available = artworks.filter((artwork) => artwork.status === "AVAILABLE" && !artwork.held);
+  // Karya yang sudah terjual, sedang pending, atau diarsipkan tidak ikut dibayar
+  const available = artworks.filter((artwork) => artwork.status === "AVAILABLE" && !artwork.held && !artwork.isArchived);
   const unavailable = artworks.filter((artwork) => !available.includes(artwork));
   const pendingElsewhere = artworks.some((artwork) => artwork.held);
   const subtotal = available.reduce((total, artwork) => total + artwork.price, 0);
@@ -196,7 +196,7 @@ export default function CheckoutView({ artworks, buyerName, provinces }: Checkou
           ))}
           {unavailable.length > 0 && (
             <p role="status">
-              Sudah terjual atau sedang pending, tidak ikut dihitung: {unavailable.map((artwork) => artwork.title).join(", ")}
+              Sudah terjual, pending, atau tidak tersedia, tidak ikut dihitung: {unavailable.map((artwork) => artwork.title).join(", ")}
             </p>
           )}
           <p>
